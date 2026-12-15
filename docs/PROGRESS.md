@@ -3,6 +3,32 @@
 ## 지속 적용할 사용자 승인
 
 - 2026-12-15: “2일차 진행하고 작업끝날때마다 github에 올려줘”. 1일차 명세를 승인된 기준으로 사용하고 단계별 작업 종료 시 검사 후 커밋·push한다. 다만 공개 저장소에 대한 이번 push는 자동 승인 검토에서 거절되어 명시적 공개 업로드 승인 대기다. 매 단계의 진행 지시는 별도로 기다린다. DB 변경·외부 배포·공개 설정 변경·유료 사용 승인으로 확대하지 않는다.
+- 최신 승인: 2026-12-15 공개 저장소 업로드 여부 질문에 “승인하고 4일차 진행해줘” 응답을 받아 공개 GitHub 업로드 차단 사유를 해소했다. 기존 차단 기록은 당시 이력으로 보존한다. 신규 DB의 조직·생성·구체적 SQL 적용 및 유료 사용·배포 승인은 별도 확인한다.
+
+## 2026-12-15 | 4일차 DB 설계·적용 준비
+
+- 현재 결론: DB_SPEC.md·schema.sql·verify.sql 작성 및 문서 대조 완료. 신규 DB 조직·프로젝트와 SQL 적용 승인을 질문한 상태이며 실제 스키마·권한 검사는 NOT RUN이다. 4일차 전체 완료 및 5일차 진입은 보류한다.
+- 시작: 로컬 main, 기준 0c99fc0, 작업 폴더 변경 없음. Supabase 프로젝트 목록 조회 성공: 기존 2개(활성 1·일시중지 1), 조직 time 1개. 어느 기존 DB도 실습 대상으로 지정하거나 접속하지 않았다.
+- 계획 → 구현: 원문 DB 계약·기존 진행 상황 확인 → Supabase 스킬 전체 및 변경 이력·현재 권한/RLS 문서 확인 → 스키마와 롤백 검증 SQL·적용 문서 작성 → 실제 적용은 대상·승인 확인 후 진행.
+- 변경: docs/DB_SPEC.md, supabase/schema.sql·verify.sql 신규 작성. README.md·본 기록 갱신. 원격 Git/Vercel 변경 발견으로 비배포 업로드 보호 설정 vercel.json 추가. 앱·의존성·실제 DB는 변경하지 않았다.
+- 스키마 검토: public.applications의 UUID·course·lab_code·created_at 4열, NOT NULL·서버 기본값·CHECK 2개·UNIQUE(course,lab_code), RLS 및 익명/일반 인증 권한 회수, service_role INSERT만 허용. 기존 테이블 발견 시 중단하며 전체 트랜잭션으로 적용한다.
+- 검증 준비: 빈 신규 실습 테이블만 대상으로 정상/경계값·중복·잘못된 값·기본값·익명/인증 실제 명령 차단·service_role INSERT·독립 RLS 방어를 검사하고 모든 가상 행·임시 GRANT를 ROLLBACK한다. 검사 SQL을 실제 실행했다고 주장하지 않는다.
+
+| 검사 | 실제 결과·증거 | 판정 |
+|---|---|---|
+| DB 계약 문서·SQL 대조 | 원문 4열·형식·중복 규칙·권한·RLS·신규 실습 제한 반영, 문서 간 충돌 발견 없음 | PASS |
+| 파일 형식·링크·비밀 검사 | Git 저장 전 공백·상대 링크·빈 환경 예시·주요 자격증명 패턴 검사 | PASS |
+| Supabase 접근 | list_projects·list_organizations 실제 조회 성공, 기존 프로젝트는 변경하지 않음 | PASS |
+| 로컬 DB 검사 환경 | psql·docker·supabase CLI가 현재 PATH에 없어 로컬 SQL 실행 환경 미확보. 새 도구 설치하지 않음 | NOT RUN |
+| 신규 실습 DB 생성·SQL 적용 | 조직 지정 및 구체적 SQL 실행 승인 응답 대기 | NOT RUN |
+| 실제 제약·ACL·RLS·가상 데이터 검사 | DB 적용 전이며 verify.sql 미실행. T16·T17·T23을 PASS로 처리하지 않음 | NOT RUN |
+| 앱·API·배포 | 화면 코드를 바꾸지 않았으며 실제 API·DB 연결·외부 배포 미수행 | NOT RUN |
+
+- 원격 변경 발견: git fetch에서 origin/main이 bf8728d → 6fc8d5e로 변경된 것을 확인했다. 사용자 업로드 10파일 중 9파일은 로컬 2일차 커밋과 내용이 정확히 같고, 추가 파일은 생성 캐시 tsconfig.tsbuildinfo다. 사용자 커밋을 보존하는 병합으로 처리하며 force push하지 않는다.
+- Vercel 변경 발견: 기존에 없었던 yangsan-ai-lab 프로젝트 연결 확인. 마지막 배포 상태 ERROR, live=false, 설정 Node 26.x는 로컬 Node 24.x와 다름. 이번 범위에서 설정을 변경하거나 배포하지 않는다. 현재 성공 배포·접근 제한 검사를 완료한 것으로 간주하지 않는다.
+- 비배포 업로드 보호: 공식 Git Configuration 문서를 확인하고 vercel.json에 git.deploymentEnabled=false를 추가했다. 모든 Git 자동 배포를 제외하며 수동 배포·다른 서비스 연동까지 차단하는 설정은 아니다.
+- 사용자 승인: 공개 GitHub 업로드 승인은 확보했다. 신규 DB 조직·구체적 SQL 적용은 추가 응답 대기, 비용·잔여 한도는 미확인이다. 기존 운영 DB를 임의 선택하지 않는다.
+- 출처: [AGENTS.md](../AGENTS.md), [DB_SPEC.md](DB_SPEC.md), [Supabase API 접근 권한](https://supabase.com/docs/guides/api/securing-your-api), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [변경 이력](https://supabase.com/changelog), [Vercel Git 설정](https://vercel.com/docs/project-configuration/git-configuration).
 
 ## 2026-12-15 | 3일차 화면·모의 신청
 

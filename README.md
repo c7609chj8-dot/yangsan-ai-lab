@@ -1,6 +1,6 @@
 # 양산 AI 실전연구소
 
-양산 지역 AI 초보 성인을 위한 교육용 가상 신청 프로젝트입니다. 현재는 **3일차 화면·모의 신청** 단계입니다. 과정 소개와 LAB 코드 검증, 모의 결과를 제공합니다. 실제 API·DB 저장 기능은 아직 없습니다.
+양산 지역 AI 초보 성인을 위한 교육용 가상 신청 프로젝트입니다. **3일차 화면·모의 신청**을 구현했고 **4일차 DB 설계·검사 SQL**을 준비했습니다. 실제 DB 적용은 대상·승인 확인 전이며 앱은 계속 모의 신청만 제공합니다.
 
 ## 환경 및 설치
 
@@ -55,14 +55,24 @@ npm run start
 | `src/app/globals.css` | 기본 글꼴·여백·색상 |
 | `docs/PLAN.md` | 범위·기능·데이터/API 계약 |
 | `docs/UI_SPEC.md` | 후속 화면 구현 명세 |
+| `docs/DB_SPEC.md` | 신규 실습 DB 적용 범위·권한·검사 절차 |
+| `supabase/schema.sql` | 승인 후 신규 DB에 적용할 스키마 |
+| `supabase/verify.sql` | 빈 실습 테이블에서 롤백하며 제약·권한·RLS 검사 |
 | `docs/PROGRESS.md` | 단계별 실제 검사와 미해결 항목 |
 
 ## 작업 범위와 GitHub
 
 - 사용자 승인에 따라 단계별 작업 완료 시 검사 후 커밋·push합니다. 비밀·개인정보·빌드 결과는 올리지 않습니다.
 - 원격 변경이 있으면 먼저 확인하며 force push로 덮어쓰지 않습니다.
-- GitHub 업로드 승인은 외부 배포·DB 변경·유료 서비스 사용 승인과 별개입니다. GitHub 연동 자동 배포 여부와 접근 제한은 배포 단계에서 확인해야 합니다.
-- 공개 저장소 업로드는 자동 승인 검토에서 차단된 상태입니다. 명시적 공개 업로드 승인 전에는 로컬 커밋으로 보존합니다.
-- 다음 단계는 4일차 DB 설계이며 별도 진행 지시를 기다립니다. SQL 실행과 DB 변경은 별도 승인이 필요합니다.
+- 2026-12-15 현재 공개 GitHub 저장소 업로드에 대한 명시적 승인을 받았습니다. 외부 배포·DB 변경·유료 서비스 사용 승인과는 구분합니다.
+- Vercel 연결이 확인되어 `vercel.json`의 `git.deploymentEnabled: false`로 모든 브랜치의 Git 자동 배포를 제외했습니다. 수동 배포·다른 서비스의 연동까지 막는 설정은 아니며 승인된 배포 단계에서 다시 검토합니다.
+- 신규 실습 DB 조직·대상 및 SQL 적용 승인 후 DB_SPEC.md 순서로 검사합니다. SQL 작성·GitHub 업로드만으로 DB 검사를 통과 처리하지 않습니다. 4일차 실제 검사 완료 전에는 5일차를 시작하지 않습니다.
+
+## DB 적용 전 검토
+
+- [DB_SPEC.md](docs/DB_SPEC.md), [schema.sql](supabase/schema.sql), [verify.sql](supabase/verify.sql)을 검토합니다.
+- 신규 실습 DB만 사용합니다. 기존 테이블이 있으면 스키마 적용을 중단하고 기존 데이터가 있으면 검증을 중단합니다. 임의 삭제·초기화는 하지 않습니다.
+- 전체 SQL을 순서대로 실행합니다. 검증 파일의 PASS 행과 ROLLBACK 이후 모든 boolean=true를 확인해야 합니다.
+- 키나 DB 비밀번호를 GitHub·문서·채팅에 올리지 않습니다.
 
 출처: [AGENTS.md](AGENTS.md), [Next.js 공식 설치 문서](https://nextjs.org/docs/app/getting-started/installation). 실제 수행 결과는 [PROGRESS.md](docs/PROGRESS.md)를 확인합니다.
