@@ -41,6 +41,8 @@
 - 로컬 설정 현재값 검사: 비밀값을 출력하지 않고 boolean만 확인해 selectedProjectUrlMatches=true, serverKeyConfigured=false. 사용자 요청 URL 설정은 완료했지만 아직 서버 키 설정 완료를 확인하지 못했다. 실제 API 201·409·동시 요청 검사는 NOT RUN 유지. .env.local은 Git 제외 상태다.
 - 대상별 보안 구분: 신규 양산 실습 DB와 달리 기존 ai-education-hub-dev의 advisor에는 rls_enabled_no_policy INFO 3건과 auth_leaked_password_protection WARN 1건이 있다. 기존 Auth 설정은 이번 신청 테이블 생성 범위 밖이므로 변경하지 않았다. 프로젝트 전체 보안 검사 PASS로 확대하지 않는다. [유출 비밀번호 보호 안내](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).
 - 자원 기록: 먼저 승인받아 생성한 yangsan-ai-lab-practice는 유지돼 있지만 현재 앱 연결 대상은 아니다. 자동 삭제·일시중지하지 않았다.
+- GitHub 저장 PASS: 코드·테스트·DB 실제 적용 기록 20개 파일을 2dc042333113f26a59f6673be5cea88ee500534c에 커밋하고 origin/main에 push 성공. 원격 SHA와 로컬 HEAD 동일, 작업 폴더 깨끗함 확인. Git 저장 대상의 자격증명 패턴·금지 환경 파일 0건. .env.local은 제외했다. 업로드 결과 기록도 후속 문서 커밋으로 저장한다.
+- 비배포 확인: 위 업로드 SHA의 Vercel 배포 목록 실제 조회 결과 0건. Git 자동 배포 제외 설정 유지. 6일차는 진행하지 않았다.
 - 출처: [AGENTS.md](../AGENTS.md), [DB_SPEC.md](DB_SPEC.md), [API_SPEC.md](API_SPEC.md), [Supabase API 키](https://supabase.com/docs/guides/getting-started/api-keys), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security).
 
 ## 2026-12-15 | 4일차 DB 설계·적용 준비
