@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { courses, isCourse, isLabCode, type Course } from "@/lib/validation";
+import { applicationMessages } from "@/lib/application-messages";
 
 function moveTo(id: string) {
   const target = document.getElementById(id);
@@ -23,36 +24,62 @@ export default function LandingPage() {
   const [labCode, setLabCode] = useState("");
   const [errors, setErrors] = useState({ course: false, code: false });
   const [status, setStatus] = useState<"idle" | "pending" | "error" | "success">("idle");
+  const [errorMessage, setErrorMessage] = useState<string>(applicationMessages[500]);
   const busy = useRef(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const request = useRef<AbortController | null>(null);
+  const mounted = useRef(true);
   const firstCourse = useRef<HTMLInputElement>(null);
   const codeInput = useRef<HTMLInputElement>(null);
   const result = useRef<HTMLDivElement>(null);
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   useEffect(() => {
-    if (status === "success") {
+    mounted.current = true;
+    return () => { mounted.current = false; request.current?.abort(); };
+  }, []);
+  useEffect(() => {
+    if (status === "success" || (status === "error" && !errors.course && !errors.code)) {
       result.current?.focus({ preventScroll: true });
       result.current?.scrollIntoView({ block: "center" });
     }
-  }, [status]);
+  }, [status, errors.course, errors.code]);
 
   function selectCourse(value: Course, navigate = false) {
     if (busy.current) return;
     setCourse(value); setErrors((previous) => ({ ...previous, course: false })); setStatus("idle");
     if (navigate) moveTo("application");
   }
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy.current) return;
     const nextErrors = { course: !isCourse(course), code: !isLabCode(labCode) };
     setErrors(nextErrors);
     if (nextErrors.course || nextErrors.code) {
+      setErrorMessage(applicationMessages[400]);
       setStatus("error");
       (nextErrors.course ? firstCourse.current : codeInput.current)?.focus(); return;
     }
     busy.current = true; setStatus("pending");
-    // Local demonstration only. No HTTP request, browser storage, or DB write.
-    timer.current = setTimeout(() => { busy.current = false; setStatus("success"); }, 800);
+    const controller = new AbortController();
+    request.current = controller;
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch("/api/applications", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ course, lab_code: labCode }), signal: controller.signal,
+      });
+      const result = await response.json();
+      if (!mounted.current) return;
+      if (response.status === 201 && result?.message === applicationMessages[201]) {
+        setStatus("success");
+      } else {
+        setErrorMessage(response.status === 201 ? applicationMessages[500]
+          : applicationMessages[response.status as keyof typeof applicationMessages] ?? applicationMessages[500]);
+        setStatus("error");
+      }
+    } catch {
+      if (mounted.current) { setErrorMessage(applicationMessages[500]); setStatus("error"); }
+    } finally {
+      clearTimeout(timeout); busy.current = false; request.current = null;
+    }
   }
   function reset() {
     setCourse(""); setLabCode(""); setErrors({ course: false, code: false }); setStatus("idle"); moveTo("top");
@@ -83,10 +110,10 @@ export default function LandingPage() {
         </div>
       </div></section>
       <section className="section" aria-labelledby="outcomes-title"><div className="container"><p className="eyebrow">배운 것을 내 것으로</p><h2 id="outcomes-title">듣는 데서 끝나지 않는 배움.</h2><div className="outcome-grid"><div><span className="text-number">01 /</span><h3>내 질문 만들기</h3><p>필요한 답을 얻기 위한 질문과 프롬프트를 연습합니다.</p></div><div><span className="text-number">02 /</span><h3>내 기획 정리하기</h3><p>아이디어를 구체화하고 기획서로 표현하는 것을 목표로 합니다.</p></div><div><span className="text-number">03 /</span><h3>내 화면 만들기</h3><p>화면 제작과 가상 신청 흐름을 직접 실습해 봅니다.</p></div></div><SectionLink target="application">가상 신청하기 <span aria-hidden="true">→</span></SectionLink></div></section>
-      <section className="section steps-section" aria-labelledby="steps-title"><div className="container"><p className="eyebrow">시작은 간단하게</p><h2 id="steps-title">한 단계씩, 직접 해보세요.</h2><ol className="steps"><li><span>01</span><strong>과정 살펴보기</strong><p>두 과정의 내용을 비교해요.</p></li><li><span>02</span><strong>과정 선택</strong><p>관심 있는 과정을 골라요.</p></li><li><span>03</span><strong>LAB 코드 입력</strong><p>실습 코드만 입력해요.</p></li><li><span>04</span><strong>가상 신청 확인</strong><p>모의 결과를 확인해요.</p></li></ol><SectionLink target="application" secondary>실습 시작하기 <span aria-hidden="true">→</span></SectionLink></div></section>
+      <section className="section steps-section" aria-labelledby="steps-title"><div className="container"><p className="eyebrow">시작은 간단하게</p><h2 id="steps-title">한 단계씩, 직접 해보세요.</h2><ol className="steps"><li><span>01</span><strong>과정 살펴보기</strong><p>두 과정의 내용을 비교해요.</p></li><li><span>02</span><strong>과정 선택</strong><p>관심 있는 과정을 골라요.</p></li><li><span>03</span><strong>LAB 코드 입력</strong><p>실습 코드만 입력해요.</p></li><li><span>04</span><strong>가상 신청 확인</strong><p>신청 결과를 확인해요.</p></li></ol><SectionLink target="application" secondary>실습 시작하기 <span aria-hidden="true">→</span></SectionLink></div></section>
       <section className="section application-section" aria-labelledby="application"><div className="container application-grid">
         <div><p className="eyebrow">지금, 첫걸음 연습하기</p><h2 id="application" tabIndex={-1}>교육용<br />가상 신청</h2><p className="section-intro">배워보고 싶은 과정을 선택하고<br />실습 코드로 신청 흐름을 경험하세요.</p><p className="privacy-note">실제 개인정보를 입력하지 마세요.<br />교육용 가상 신청입니다.</p></div>
-        <div className="form-card"><p className="mock-notice"><strong>모의 테스트입니다.</strong><br />입력값은 DB에 저장되지 않습니다.</p>
+        <div className="form-card"><p className="application-notice"><strong>교육용 가상 신청입니다.</strong><br />저장이 확인된 뒤 신청 완료를 안내합니다.</p>
           <form id="application-form" noValidate onSubmit={submit} aria-busy={status === "pending"}><fieldset disabled={status === "pending"}>
             <legend>신청 정보 <span className="required-note">모든 항목 필수</span></legend>
             <fieldset className="course-options" aria-describedby={errors.course ? "course-error" : undefined}><legend>과정 선택</legend>{courses.map((item, index) => <label className={`radio-option${course === item.value ? " checked" : ""}`} key={item.value}><input ref={index === 0 ? firstCourse : undefined} type="radio" name="course" value={item.value} checked={course === item.value} onChange={() => selectCourse(item.value)} required /><span>{item.name}</span></label>)}</fieldset>
@@ -98,10 +125,10 @@ export default function LandingPage() {
           </fieldset></form>
           <div id="result" ref={result} className={`result${status === "success" ? " result-success" : ""}`} tabIndex={-1} aria-label="가상 신청 결과"><div role="status" aria-live="polite" aria-atomic="true">
             {status === "idle" && <p>실습 코드만 사용합니다. 실제 모집 신청이 아닙니다.</p>}
-            {status === "pending" && <p>처리 중입니다. 모의 신청 결과를 준비하고 있습니다.</p>}
-            {status === "success" && <><h3>모의 신청 테스트가 완료되었습니다.</h3><p>DB에는 저장되지 않았습니다.</p><p>{courses.find((item) => item.value === course)?.name} · {labCode}</p></>}
-          </div>{status === "error" && <p role="alert">입력값을 확인해 주세요. 모의 신청이 진행되지 않았습니다.</p>}{status === "error" && <button className="text-button" type="submit" form="application-form">재시도</button>}{status === "success" && <button className="button button-secondary" type="button" onClick={reset}>처음으로 돌아가기</button>}</div>
-          <noscript><p className="field-error">모의 신청에는 JavaScript가 필요합니다. 브라우저에서 JavaScript를 활성화해 주세요.</p></noscript>
+            {status === "pending" && <p>처리 중입니다. 신청 결과를 확인하고 있습니다.</p>}
+            {status === "success" && <><h3>가상 신청이 완료되었습니다.</h3><p>교육용 가상 신청이 저장되었습니다.</p><p>{courses.find((item) => item.value === course)?.name} · {labCode}</p></>}
+          </div>{status === "error" && <p role="alert">{errorMessage}</p>}{status === "error" && <button className="text-button" type="submit" form="application-form">재시도</button>}{status === "success" && <button className="button button-secondary" type="button" onClick={reset}>처음으로 돌아가기</button>}</div>
+          <noscript><p className="field-error">가상 신청에는 JavaScript가 필요합니다. 브라우저에서 JavaScript를 활성화해 주세요.</p></noscript>
         </div>
       </div></section>
     </main>

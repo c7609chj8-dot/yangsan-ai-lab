@@ -1,4 +1,5 @@
--- 승인된 신규 실습 DB의 postgres 관리 연결 전용.
+-- 승인된 빈 실습 applications 테이블의 postgres 관리 연결 전용.
+-- 기존 프로젝트에서는 DB_SPEC.md의 명시적 대상 승인 범위 안에서만 실행한다.
 -- 모든 가상 행과 임시 권한 변경은 마지막 ROLLBACK으로 취소된다.
 -- 오류 시 PASS로 처리하지 말고 ROLLBACK 후 원인을 확인한다.
 begin;

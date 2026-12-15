@@ -76,7 +76,7 @@ p, li { overflow-wrap: anywhere; }
 .application-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 90px; align-items: start; }
 .privacy-note { margin-top: 30px; color: #344b6a; border-left: 3px solid var(--blue); padding-left: 18px; font-size: .9rem; }
 .form-card { border: 1px solid var(--line); border-radius: 14px; padding: 32px; box-shadow: 0 12px 40px #183a6708; }
-.mock-notice { background: #eef4ff; color: #1e4290; padding: 16px 20px; border-radius: 8px; font-size: .85rem; margin-bottom: 28px; }
+.application-notice { background: #eef4ff; color: #1e4290; padding: 16px 20px; border-radius: 8px; font-size: .85rem; margin-bottom: 28px; }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 legend { padding: 0; font-weight: 700; margin-bottom: 18px; }
 form > fieldset > legend { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; padding-bottom: 18px; border-bottom: 1px solid var(--line); margin-bottom: 24px; }
@@ -129,5 +129,5 @@ form > fieldset > legend { width: 100%; display: flex; flex-wrap: wrap; gap: 8px
   .steps strong { font-size: .95rem; }
   .form-card { padding: 22px; }
   .radio-option { display: flex; width: 100%; margin-right: 0; }
-  .mock-notice { padding: 14px; }
+  .application-notice { padding: 14px; }
 }

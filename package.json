@@ -9,7 +9,7 @@
     "start": "next start --hostname 127.0.0.1",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
-    "test": "node --test tests/validation.test.mjs"
+    "test": "node --conditions=react-server --test tests/*.test.mjs"
   },
   "engines": {
     "node": ">=24 <25"
@@ -17,7 +17,8 @@
   "dependencies": {
     "next": "16.5.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1"
   },
   "devDependencies": {
     "@types/node": "24.19.5",

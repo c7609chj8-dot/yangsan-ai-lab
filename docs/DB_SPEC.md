@@ -1,13 +1,14 @@
 # DB 설계 및 적용·검사 절차
 
 - 작성일: 2026-12-15, 4일차.
-- 현재 상태: 설계·SQL 검토안. 적용할 신규 실습 프로젝트와 SQL 실행 승인이 아직 지정되지 않았다. 실제 DB 검사는 NOT RUN이다.
+- 현재 상태: 사용자의 “적용해” 승인 후 신규 실습 프로젝트 yangsan-ai-lab-practice(busrowutzgpstjklhnhk)에 적용·실제 검사 완료. 제약·ACL·RLS·서버 INSERT 검사 PASS, 롤백 후 0행 확인. 앱 API를 통한 실제 저장 검사는 별도 5일차 결과를 따른다.
+- 최신 연결 대상: 사용자 지정 ai-education-hub-dev(uenvjqgylrevujdjpfed). 기존 8개 테이블 유지 및 applications·해당 권한만 신규 생성하는 예외를 사용자에게 구체적으로 제시하고 명시적 승인을 받은 뒤 적용했다. 이 대상에서도 verify.sql 전체 검사 PASS, 롤백 후 0행·접근 차단 유지 확인. 새 실습 DB의 결과를 대신 사용하지 않았다.
 - 기준: [AGENTS.md](../AGENTS.md), [PLAN.md](PLAN.md).
 - 검토 파일: [schema.sql](../supabase/schema.sql), [verify.sql](../supabase/verify.sql).
 
 ## 1. 적용 전에 확인할 변경 범위
 
-- 승인된 **신규 격리 실습 Supabase 프로젝트 한 곳**에만 적용한다. 기존 운영·다른 프로젝트는 수정하지 않는다.
+- 기본은 승인된 **신규 격리 실습 Supabase 프로젝트 한 곳**에만 적용한다. 이번에는 사용자가 기존 ai-education-hub-dev를 지정하고 applications 신규 생성만 명시적으로 승인해 그 범위에 한정해 적용했다. 기존 운영 테이블·다른 프로젝트를 수정할 일반 승인은 아니다.
 - 생성: public.applications 테이블 1개, 기본키와 고유 제약의 인덱스, CHECK 2개, NOT NULL, UUID·시각 기본값.
 - 설정: 해당 테이블 RLS 활성화. PUBLIC·anon·authenticated·service_role의 해당 테이블 권한을 회수한 뒤 service_role에 INSERT만 부여한다.
 - 다른 테이블·스키마·기본 권한·Auth·Storage·공개 범위는 변경하지 않는다. 서비스 키 조회·출력과 앱 연결은 이번 단계에서 하지 않는다.
@@ -81,6 +82,18 @@ verify.sql은 **빈 신규 실습 테이블 전용**이다. 기존 행이 있으
 - schema.sql이 커밋되기 전 오류가 발생하면 트랜잭션을 롤백한다. 성공 후에는 임의 DROP하지 않고 원인·영향·별도 복구 승인부터 확보한다.
 - GitHub에 SQL 파일을 올리는 것은 DB 적용이 아니다. 파일 업로드만으로 스키마·권한 실제 검사 완료를 주장하지 않는다.
 - 4일차 완료 기준은 실제 스키마·제약·권한 검사 통과다. 프로젝트·승인·연결이 미확보이면 5일차 진입을 보류한다.
+
+## 7. 실제 적용 증거
+
+- 승인: “5일차진행” 요청 후 “적용해” 응답으로 앞서 제시한 time 조직 신규 실습 DB·SQL 적용 승인 확보.
+- 생성 견적: get_cost(type=project) 월 0달러. 신규 프로젝트는 서울(ap-northeast-2), 생성 후 ACTIVE_HEALTHY 확인. 기존 프로젝트 두 곳은 변경하지 않았다.
+- 적용 전 list_tables(public) 결과 0개. apply_migration(create_applications)에 검토한 schema.sql 적용 성공.
+- verify.sql 전체 실행 성공. 마지막 결과 no_test_rows·anon_columns_blocked·authenticated_columns_blocked·anon_delete_blocked·authenticated_delete_blocked 모두 true.
+- 독립 재조회: RLS=true, 행=0, CHECK=2, UNIQUE=1, service_role INSERT=true, 그 밖 SELECT/UPDATE/DELETE 차단=true, 익명·일반 인증 열 권한 차단=true.
+- 보안 advisor: ERROR/WARN 없음. INFO rls_enabled_no_policy 1건은 의도한 서버 전용 INSERT 설계와 일치한다. 이를 없애려고 공개 허용 정책을 만들지 않는다. [공식 안내](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy).
+- 가상 검증 행·임시 권한은 ROLLBACK됐고 실제 데이터 삭제는 수행하지 않았다. 이후 5일차 API 검사에서 저장하는 가상 행은 별도 기록하며 승인 없이 삭제하지 않는다.
+- 사용자 지정 대상 추가 적용: ai-education-hub-dev는 기존 8개 테이블의 열·기본값·제약·테이블 ACL·RLS 메타데이터 지문을 적용 전후 비교했고 441d1aea0e37a46ff5ea0a11ee6e8821로 동일했다. 사용자 데이터 내용은 조회하지 않았다.
+- create_yangsan_applications 적용 후 CHECK 2개·UNIQUE 1개·RLS 및 역할 권한 재조회 통과. verify.sql의 첫 요청은 도구 확인 만료로 미실행됐고 새 확인 요청으로 재실행해 성공했다. 마지막 no_test_rows·익명/인증 열·삭제 차단 boolean 모두 true.
 
 ## 출처
 

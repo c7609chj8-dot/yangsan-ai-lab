@@ -1,6 +1,6 @@
 # 양산 AI 실전연구소
 
-양산 지역 AI 초보 성인을 위한 교육용 가상 신청 프로젝트입니다. **3일차 화면·모의 신청**을 구현했고 **4일차 DB 설계·검사 SQL**을 준비했습니다. 실제 DB 적용은 대상·승인 확인 전이며 앱은 계속 모의 신청만 제공합니다.
+양산 지역 AI 초보 성인을 위한 교육용 가상 신청 프로젝트입니다. **4일차 DB 적용·권한 검사**를 마쳤고 **5일차 실제 POST 신청 API**를 구현했습니다. 모의 완료 경로는 제거했습니다. 실제 저장·중복·동시 요청 검사는 로컬 서버 키 설정 후 수행하며, 미실행 항목은 PROGRESS.md의 NOT RUN을 확인합니다.
 
 ## 환경 및 설치
 
@@ -31,15 +31,18 @@ npm run start
 - `build` 성공 후 `start`를 실행합니다. dev와 start는 기본적으로 같은 포트를 사용하므로 동시에 실행하지 않습니다.
 - 포트가 사용 중이면 기존 작업을 임의 종료하지 말고 `npm run dev -- --port 3001`처럼 다른 포트를 사용합니다.
 - `.next`는 생성 결과입니다. 개발 서버와 빌드를 동시에 실행하지 않습니다.
-- 한국어 원페이지에서 과정 선택 후 LAB-001 같은 가상 코드를 입력합니다. 모의 완료와 “DB에는 저장되지 않았습니다.” 안내를 확인합니다. 실제 모집 신청이 아닙니다.
-- `npm test`는 Node.js 기본 테스트 도구로 전체 1,000개 LAB 코드, 잘못된 코드·타입·과정 값을 검사합니다. 추가 테스트 의존성은 없습니다.
-- 브라우저에서 확인한 360px·1280px 화면과 버튼·키보드·모의 신청 결과는 PROGRESS.md에 기록합니다. 모의 검사 통과는 실제 DB·API 검사의 통과를 의미하지 않습니다.
+- 한국어 원페이지에서 과정과 가상 LAB 코드를 입력합니다. 실제 저장이 확인된 경우에만 완료를 표시하며 설정 누락·저장 오류는 실패로 표시합니다. 실제 모집 신청이 아닙니다.
+- `npm test`는 Node.js 기본 테스트 도구로 입력, 실제 크기 제한, API 응답, 저장 어댑터를 검사합니다. react-server 조건은 서버 전용 모듈 검사 용도이며 테스트의 저장 응답 대역은 실제 DB 검사 증거가 아닙니다.
+- 실제 로컬 HTTP 검사는 `node scripts/check-api.mjs`로 실행합니다. DB 쓰기는 기본 제외이며 API_SPEC.md의 별도 --write 절차를 따릅니다.
 
 ## 환경변수 및 안전한 저장
 
-- 3일차까지 환경변수가 없어도 실행됩니다. Supabase SDK·키·연결 설정은 추가하지 않았습니다. 모의 신청은 브라우저 메모리에서만 처리하며 새로고침하면 초기화됩니다.
-- `.env.example`의 `SUPABASE_URL`, `SUPABASE_SERVER_KEY`는 후속 단계용 빈 예시입니다.
-- 실제 환경변수는 승인된 DB 연결 단계에서 로컬 `.env.local`에 설정하며 Git·문서·채팅에 키를 기록하지 않습니다.
+- 화면·빌드는 환경변수가 없어도 실행되지만, 유효한 신청은 저장 연결이 없으면 500으로 실패합니다. 모의 성공으로 대체하지 않습니다.
+- `.env.example`에는 `SUPABASE_URL`, `SUPABASE_SERVER_KEY`의 빈 값만 유지합니다. 실제 값은 Git 제외된 `.env.local`에 직접 설정합니다.
+- 현재 연결 대상은 사용자가 지정한 ai-education-hub-dev입니다. .env.local의 URL만 변경하고 서버 키 값은 보존했습니다. 키도 이 프로젝트의 서버용 Secret key여야 합니다. publishable 키를 넣으면 저장되지 않습니다.
+- 이 대상에는 명시적 승인 후 applications만 신규 생성하고 제약·권한·RLS·롤백 검사를 통과했습니다. 기존 8개 테이블의 구조·권한 메타데이터는 유지됐습니다. 실제 API 저장 검사는 서버 키 설정 후 별도로 수행합니다.
+- 서버 모듈은 SDK 없이 Supabase REST INSERT를 사용합니다. 신규 의존성은 브라우저 번들 사용을 차단하는 server-only 0.0.1입니다. NEXT_PUBLIC_ 접두사를 서버 키에 붙이지 않습니다.
+- 환경변수 변경 후 실행 서버를 재시작합니다. 비밀값은 Git·문서·채팅·로그에 복사하지 않습니다.
 - `.gitignore`는 의존성, 빌드 결과, 비밀 환경 파일, Vercel 설정 파일을 제외합니다.
 - robots 메타데이터는 검색 제외 요청일 뿐 접근 제한이 아닙니다.
 
@@ -49,13 +52,18 @@ npm run start
 |---|---|
 | `src/app/layout.tsx` | 한국어 문서 및 공통 레이아웃 |
 | `src/app/page.tsx` | 원페이지 진입점 |
-| `src/components/LandingPage.tsx` | 과정 소개·이동·모의 신청 상태 및 접근성 |
+| `src/components/LandingPage.tsx` | 과정 소개·이동·실제 신청 상태 및 접근성 |
 | `src/lib/validation.ts` | 과정·LAB 코드 검증 |
+| `src/lib/application-handler.ts` | 크기·JSON·입력 검증과 응답 |
+| `src/lib/supabase-server.ts` | 서버 전용 Supabase INSERT |
+| `src/app/api/applications/route.ts` | POST 요청 진입점 |
+| `scripts/check-api.mjs` | 로컬 직접 HTTP 검사, 쓰기 옵션 별도 |
 | `tests/validation.test.mjs` | 의존성 없는 입력 검증 검사 |
 | `src/app/globals.css` | 기본 글꼴·여백·색상 |
 | `docs/PLAN.md` | 범위·기능·데이터/API 계약 |
 | `docs/UI_SPEC.md` | 후속 화면 구현 명세 |
 | `docs/DB_SPEC.md` | 신규 실습 DB 적용 범위·권한·검사 절차 |
+| `docs/API_SPEC.md` | API 계약·응답·환경변수·실제 검사 절차 |
 | `supabase/schema.sql` | 승인 후 신규 DB에 적용할 스키마 |
 | `supabase/verify.sql` | 빈 실습 테이블에서 롤백하며 제약·권한·RLS 검사 |
 | `docs/PROGRESS.md` | 단계별 실제 검사와 미해결 항목 |
@@ -66,7 +74,7 @@ npm run start
 - 원격 변경이 있으면 먼저 확인하며 force push로 덮어쓰지 않습니다.
 - 2026-12-15 현재 공개 GitHub 저장소 업로드에 대한 명시적 승인을 받았습니다. 외부 배포·DB 변경·유료 서비스 사용 승인과는 구분합니다.
 - Vercel 연결이 확인되어 `vercel.json`의 `git.deploymentEnabled: false`로 모든 브랜치의 Git 자동 배포를 제외했습니다. 수동 배포·다른 서비스의 연동까지 막는 설정은 아니며 승인된 배포 단계에서 다시 검토합니다.
-- 신규 실습 DB 조직·대상 및 SQL 적용 승인 후 DB_SPEC.md 순서로 검사합니다. SQL 작성·GitHub 업로드만으로 DB 검사를 통과 처리하지 않습니다. 4일차 실제 검사 완료 전에는 5일차를 시작하지 않습니다.
+- 사용자의 “적용해” 승인 후 신규 실습 DB에 스키마를 적용하고 제약·권한·RLS 실검사를 통과했습니다. 5일차 실제 API 저장·오류 검사까지 완료하기 전에는 6일차를 시작하지 않습니다.
 
 ## DB 적용 전 검토
 

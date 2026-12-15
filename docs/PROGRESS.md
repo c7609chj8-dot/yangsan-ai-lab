@@ -4,6 +4,44 @@
 
 - 2026-12-15: “2일차 진행하고 작업끝날때마다 github에 올려줘”. 1일차 명세를 승인된 기준으로 사용하고 단계별 작업 종료 시 검사 후 커밋·push한다. 당시 공개 저장소 push는 자동 승인 검토에서 거절됐으며 이후 공개 업로드 승인은 아래 최신 응답으로 확보했다. 매 단계의 진행 지시는 별도로 기다린다. DB 변경·외부 배포·공개 설정 변경·유료 사용 승인으로 확대하지 않는다.
 - 최신 승인: 2026-12-15 공개 저장소 업로드 여부 질문에 “승인하고 4일차 진행해줘” 응답을 받아 공개 GitHub 업로드 차단 사유를 해소했다. 기존 차단 기록은 당시 이력으로 보존한다. 신규 DB의 조직·생성·구체적 SQL 적용 및 유료 사용·배포 승인은 별도 확인한다.
+- 추가 승인: “5일차진행”에 이어 “적용해” 응답으로 앞서 제시한 time 조직 신규 실습 DB 준비·schema.sql 및 롤백 검사 적용 승인 확보. 월 0달러 생성 견적을 안내한 뒤 신규 프로젝트만 생성했다. 유료 사용·외부 배포·기존 DB 변경은 승인 범위에 포함하지 않는다.
+- 대상 변경 승인: 사용자가 기존 ai-education-hub-dev URL을 지정한 후 “applications 테이블과 해당 권한만 신규 생성 승인”을 명시했다. 기본 신규 DB 제한의 예외는 이 대상·새 신청 테이블에만 한정한다. 기존 8개 테이블·데이터·권한 변경, 다른 기존 DB 변경, 공개 범위 변경·배포·유료 사용은 포함하지 않는다.
+
+## 2026-12-15 | 4일차 실제 적용 완료 및 5일차 API 연결
+
+- 상태: 선행 4일차 실제 DB 검사 PASS 후 5일차 코드 구현·검사 진행. 실제 API의 정상 저장·중복·동시 요청 검사는 서버 키 로컬 설정 대기이므로 아직 NOT RUN이다. 사용자는 “로컬에 설정하고 완료 여부만 알리겠습니다”라고 응답했으며 설정 완료로 간주하지 않는다.
+- 최신 대상 변경: 사용자가 https://uenvjqgylrevujdjpfed.supabase.co 연결을 명시했다. get_project로 기존 ai-education-hub-dev, ACTIVE_HEALTHY 확인. list_tables(public)에서 기존 8개 테이블 확인, metadata SQL에서 applications_exists=false 확인. 실제 사용자 데이터는 조회하지 않았다. .env.local의 URL만 요청 주소로 변경하고 서버 키 값은 출력·덮어쓰기 없이 보존했다. 이 대상의 applications 신규 생성·제약·RLS·서버 INSERT 권한만 적용하는 구체적 승인을 질문했으며 기존 테이블은 변경하지 않았다. 새 실습 DB의 PASS를 이 기존 DB의 PASS로 간주하지 않는다.
+- 최신 대상 적용 PASS: 위 질문에 명시적 승인 확보 후 create_yangsan_applications 적용 성공. 기존 8개 테이블 메타데이터 지문(열·기본값·제약·테이블 ACL·RLS) 441d1aea0e37a46ff5ea0a11ee6e8821로 적용 전후 동일. 실제 사용자 데이터는 조회·수정하지 않았다. 이 대상에서도 CHECK=2·UNIQUE=1·RLS=true·service_role INSERT 및 다른 연산 차단·익명/인증 차단 확인. 전체 verify.sql 재실행 성공, 마지막 롤백 후 0행·권한 차단 boolean 전부 true. 첫 검증 요청은 도구 확인 만료로 NOT RUN이었고 재요청 후 PASS로 해소했다.
+- 시작: main...origin/main, 79734a4 기준 작업 폴더 변경 없음. 기존 프로젝트 목록만 재확인했으며 해당 두 DB는 수정하지 않았다.
+- DB 생성: get_cost(time, project) 월 0달러 확인·안내, yangsan-ai-lab-practice(busrowutzgpstjklhnhk), 서울(ap-northeast-2) 신규 생성, ACTIVE_HEALTHY 확인. public 테이블 0개 확인 후 schema.sql을 create_applications 마이그레이션으로 적용했다.
+- 4일차 실제 검사: verify.sql 전체 실행 성공. 롤백 후 no_test_rows·anon_columns_blocked·authenticated_columns_blocked·anon_delete_blocked·authenticated_delete_blocked 전부 true. 별도 SQL 재조회에서도 RLS=true, 행=0, CHECK=2, UNIQUE=1, service_role INSERT=true·다른 연산 차단=true, 익명·인증 열 권한 차단=true 확인.
+- 보안 advisor: ERROR/WARN 없음. INFO rls_enabled_no_policy 1건은 의도한 서버 전용 INSERT 설계다. 허용 정책을 만들어 경고를 숨기지 않는다. [공식 설명](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy).
+- 5일차 계획 → 구현: DB 실제 검사 통과 → 서버 전용 REST INSERT·POST 핸들러·엄격한 요청 검사 → 모의 타이머를 실제 fetch로 교체 → 단위·정적·실제 HTTP 실패 검사 → 로컬 서버 키 설정 후 실제 저장·행 수 검사.
+- 변경 파일: src/lib/validation.ts·application-messages.ts·application-handler.ts·supabase-server.ts, src/app/api/applications/route.ts, src/components/LandingPage.tsx·src/app/globals.css, tests/application-handler.test.mjs·supabase-server.test.mjs, scripts/check-api.mjs, package.json·package-lock.json·tsconfig.json, docs/API_SPEC.md·DB_SPEC.md·UI_SPEC.md·본 기록 및 README.md.
+- 신규 의존성: server-only 0.0.1만 추가(설치 audit 알려진 취약점 0건). SDK 대신 서버 fetch로 Supabase REST INSERT, Prefer:return=minimal 사용. 서비스 역할 SELECT 권한을 추가하지 않는다.
+- 입력·응답: course/lab_code 두 필드만 허용, 1024바이트 실제 스트림 제한·엄격한 UTF-8·JSON·타입·형식 검사. 201/400/409/413/415/500을 일반화된 메시지로 반환하고 Cache-Control:no-store 적용. GET은 405이며 조회 API 없음.
+- 저장 안전성: DB 201 확인 시만 성공, 23505 중복만 409. 설정 누락·저장/통신 오류·예상 밖 응답은 실패. 키·원문 요청·DB 오류를 기록하지 않으며 리다이렉트 차단·서버 8초/화면 12초 제한 적용. 모의 성공 대체 경로 없음.
+
+| 검사 | 실제 결과·증거 | 판정 |
+|---|---|---|
+| 4일차 제약·권한·RLS | 위 신규 DB에서 실제 SQL·롤백·독립 재조회 통과 | PASS |
+| 단위 검사 | npm test 14개 통과. 전수 LAB 코드, JSON/필드/타입, 실제·선언 크기·스트리밍, UTF-8, 저장 확인 대기, 중복·장애·서버 어댑터 검사 | PASS |
+| 빌드·타입·lint | 환경 타입 오류 수정 후 npm run build·typecheck·lint 종료 0. 마지막 초점 보완 후 재검사 결과는 후속 기록 참조 | PASS |
+| 실제 로컬 API 잘못된 요청 | 3101 격리 프로세스에서 400/413/415/405, 저장 불가 500 등 scripts/check-api.mjs --expect-storage-failure 20건 통과 | PASS |
+| 저장 실패 화면 | 로컬 브라우저에서 일반 오류·LAB-103 및 선택 과정 유지·재시도 확인, 성공 제목 0개 | PASS |
+| 실제 API 정상 저장·중복·동시 요청 | 서버 키 직접 설정 완료 응답 대기, 아직 미실행. SQL 성공·단위 응답 대역을 대신 근거로 삼지 않음 | NOT RUN |
+| 외부 배포·공개 운영 | git.deploymentEnabled=false 유지. 배포·유료 사용·요청 제한·플랫폼 로그 전체 검사 미수행 | NOT RUN |
+
+- 수정·재검사: 초기 빌드의 ProcessEnv/StorageEnvironment 타입 불일치는 서버 환경값을 명시적으로 읽도록 수정해 해결했다. 서버 오류 시에도 결과 영역으로 초점을 이동하도록 보완했다. 입력 검증 오류는 해당 입력 초점을 유지한다.
+- 실제 HTTP 실패 시험은 별도 프로세스에 유효하지 않은 URL을 지정해 외부 저장 요청을 보내지 않는 조건에서 실행했다. 사용자 .env.local을 덮어쓰거나 기존 DB를 중단하는 방식으로 장애를 만들지 않았다.
+- 비밀 설정 차단: Supabase 연결 도구는 서버 비밀키 조회 기능이 없다. 키 설정 페이지 전체 DOM 읽기는 비밀이 채팅·로그에 노출될 위험으로 자동 승인 검토가 거절했다. 우회하지 않고 해당 검사를 중단했다. .env.local은 기존 파일이 없는 경우에만 프로젝트 URL·빈 서버 키로 생성했으며 Git 제외 확인. 키는 사용자 직접 설정 대상이다.
+- 실행: Supabase get_cost/create_project/get_project/list_tables/apply_migration/execute_sql/get_advisors, npm install server-only@0.0.1, npm test, npm run lint/build/typecheck, 격리 npm run start -- --port 3101, node scripts/check-api.mjs --expect-storage-failure, 브라우저 실제 조작. 비밀값은 결과에 포함하지 않는다.
+- 완료 기준: 4일차는 실제 검사 통과로 완료. 5일차는 코드·실패 처리 검사만 완료했으며 실제 저장·중복·동시 요청 및 행 수 증거 확보 전에는 최종 완료 처리하지 않는다. 6일차는 보류한다.
+- 마지막 재검사: 초점 처리 수정 후 lint·build·typecheck 종료 0. 실제 브라우저에서 서버 오류 후 초점=result, 성공 제목=0, 재시도 동작 확인. 서버 오류에서도 입력은 유지됐다. 브라우저 번들의 SUPABASE_SERVER_KEY 언급 0건, 문서 상대 링크 오류 0건, 기존 AGENTS.md·DOCX SHA256 불변 확인. 임시 검사 서버·탭 종료.
+- 로컬 설정 현재값 검사: 비밀값을 출력하지 않고 boolean만 확인해 selectedProjectUrlMatches=true, serverKeyConfigured=false. 사용자 요청 URL 설정은 완료했지만 아직 서버 키 설정 완료를 확인하지 못했다. 실제 API 201·409·동시 요청 검사는 NOT RUN 유지. .env.local은 Git 제외 상태다.
+- 대상별 보안 구분: 신규 양산 실습 DB와 달리 기존 ai-education-hub-dev의 advisor에는 rls_enabled_no_policy INFO 3건과 auth_leaked_password_protection WARN 1건이 있다. 기존 Auth 설정은 이번 신청 테이블 생성 범위 밖이므로 변경하지 않았다. 프로젝트 전체 보안 검사 PASS로 확대하지 않는다. [유출 비밀번호 보호 안내](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).
+- 자원 기록: 먼저 승인받아 생성한 yangsan-ai-lab-practice는 유지돼 있지만 현재 앱 연결 대상은 아니다. 자동 삭제·일시중지하지 않았다.
+- 출처: [AGENTS.md](../AGENTS.md), [DB_SPEC.md](DB_SPEC.md), [API_SPEC.md](API_SPEC.md), [Supabase API 키](https://supabase.com/docs/guides/getting-started/api-keys), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security).
 
 ## 2026-12-15 | 4일차 DB 설계·적용 준비
 
