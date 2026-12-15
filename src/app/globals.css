@@ -1,0 +1,29 @@
+:root {
+  color-scheme: light;
+  background: #ffffff;
+  color: #172554;
+  font-family: Arial, "Malgun Gothic", sans-serif;
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  color: #1d4ed8;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  line-height: 1.3;
+}

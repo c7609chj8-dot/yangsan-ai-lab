@@ -1,0 +1,148 @@
+# 작업 진행 기록
+
+## 지속 적용할 사용자 승인
+
+- 2026-12-15: “2일차 진행하고 작업끝날때마다 github에 올려줘”. 1일차 명세를 승인된 기준으로 사용하고 단계별 작업 종료 시 검사 후 커밋·push한다. 매 단계의 진행 지시는 별도로 기다린다. DB 변경·외부 배포·공개 설정 변경·유료 사용 승인으로 확대하지 않는다.
+
+## 2026-12-15 | 2일차 개발환경 구성
+
+- 상태: 개발환경 완료. 기본 실행·빌드·타입·lint·설치 재현성 검사를 통과했다. GitHub 저장 결과는 아래 후속 기록에서 확인한다.
+- 시작: main...origin/main, 미추적 docs/의 기존 0~1일차 문서 존재. 원격 main은 `git ls-remote`로 bf8728d9e04ce7bd48298d1d2788c5b2ca85f618 확인. 초기 앱·package.json·lockfile 없음.
+- 계획 → 구현: 기존 문서·Git 상태 확인 → 공식 설치 문서와 npm 레지스트리 버전 확인 → 기존 AGENTS.md를 보호하는 수동 초기화 → 실행·빌드·타입·lint·설치 재현성 검사 → 수정 → 보고·커밋·push.
+- 변경: package.json·package-lock.json, tsconfig.json·next-env.d.ts·next.config.ts·eslint.config.mjs, src/app/layout.tsx·page.tsx·globals.css, .gitignore·.env.example·README.md 신규 작성. PLAN.md·UI_SPEC.md에 명세 승인 상태 반영, 본 기록 갱신. 기존 AGENTS.md·DOCX는 보존.
+- 범위: 개발환경 확인용 한국어 기본 화면만 구현. 신청 양식·모의 신청·API·Supabase 연결·SQL·배포는 구현하거나 수행하지 않음.
+- 버전: Node v24.21.0, npm 11.19.0, Git 2.55.0.windows.5. Next 16.5.1, React/React DOM 19.3.1, TypeScript 5.9.3, eslint-config-next 16.5.1. 정확한 버전은 package-lock.json에 고정.
+- 문제와 수정: 제한된 실행 환경에서 npm·GitHub DNS 조회 실패(ENOTFOUND/Could not resolve host). 승인된 네트워크 실행으로 재검사 성공. ESLint 10.17.0 시험 중 `npm ls eslint --all`에서 하위 플러그인의 peer 범위 불일치 FAIL을 발견해 9.39.5로 수정. ESLint 9 지원 종료 경고는 남아 README에 기록했다. 강제 peer 우회는 하지 않는다.
+- 추가 수정: 최초 개발 서버가 AGENTS.md에 자동 블록 18줄을 추가했다. diff로 이번 자동 변경만 확인 후 복구했으며 줄바꿈까지 시작 SHA256과 일치시켰다. next.config.ts에 agentRules:false, experimental.agentUpgrade:false를 설정하고 서버 실행·빌드를 재검사했다. 샌드박스의 로컬 HTTP 조회 시간 초과는 로컬 전용 서버·검사 명령을 승인된 실행 환경에서 실행해 해결했다.
+
+| 검사 | 명령·증거 | 실제 결과 | 판정 |
+|---|---|---|---|
+| 설치 재현성 | `npm ci --no-fund`(네트워크 재시도·시간 제한 포함) | 357개 설치, audit 358개, 알려진 취약점 0건. ESLint 9 지원 종료 경고 유지 | PASS |
+| 의존성 정합성 | `npm ls eslint --all --parseable`, `npm ls --depth=0` | ESLint 9.39.5로 peer 불일치 해소, 종료 0 | PASS |
+| 빌드 | `npm run build` | Next 16.5.1, 정적 / 및 /_not-found 생성, 종료 0. 자동 지침 변경 비활성화 후 재검사 | PASS |
+| 타입 | `npm run typecheck` | 경로 타입 생성 및 tsc --noEmit, 종료 0 | PASS |
+| lint | `npm run lint` | ESLint, 경고 허용 0 설정, 종료 0 | PASS |
+| 기본 실행 | `npm run dev -- --port 3100`, Invoke-WebRequest | 127.0.0.1:3100 HTTP 200, 한국어 제목·기본 화면·신청 미제공 안내·lang=ko 확인. 검사 후 서버 종료 | PASS |
+| 기존 파일 보호 | SHA256·git diff | AGENTS.md: 41718F22886E1CE84B4FD9A474CE97C4E983BE1858200DC0D624A3CCAA568760, DOCX: 952601B04DDC643B2DC754BC3B631E24F4ECFFB8A296667889CE619109066BA6. 시작값과 일치 | PASS |
+| 비밀 파일 제외 | git check-ignore, .env.example 읽기 | .env.local·.env.production·.next·node_modules·.vercel 제외, 예시 파일만 허용·값 비어 있음 | PASS |
+| 업로드 대상 비밀 패턴 검사 | 변경 텍스트의 주요 토큰·개인키 패턴 검사 | 발견 0건. 전체 Git 이력·브라우저·플랫폼 로그 검사를 대체하지 않음 | PASS |
+| 앱 화면·신청·DB·배포 | T01~T23 및 브라우저 모바일·키보드 시각 검수 | 이번 범위 밖, 미실행. T24 개발 도구 검사만 수행 | NOT RUN |
+
+- 검사 명령: 위 표 외 `Get-Location`, `git status --short --branch`, `git ls-remote origin refs/heads/main`, `git diff --check`, `Get-FileHash`, npm view(next/ESLint 설정 peer 범위), 원문·문서·설정 읽기 및 Git 저장 대상 검사.
+- 1일차 승인: 이번 “2일차 진행” 요청으로 명세 승인 반영. 과거 기록의 승인 대기 상태는 당시 이력으로 보존한다.
+- 미해결: ESLint 9 지원 종료 경고는 하위 플러그인의 10 호환 확보 후 갱신 필요. 무료 한도·DB 지정·배포 접근 제한 등 기존 미확인 사항은 유지한다. npm audit 0건은 취약점 부재 보장이 아니다.
+- 다음 단계: 3일차 진행 가능하나 명시적 진행 지시 대기. DB·API·신청 화면은 아직 없으며 외부 배포·DB 변경은 수행하지 않았다.
+- GitHub: 사용자 승인에 따라 이전 0~1일차 문서와 이번 개발환경을 함께 커밋·push한다. 원격 이력은 덮어쓰지 않으며 업로드 후 원격 커밋과 일치 여부를 확인한다.
+- 공개·비용: 현재 저장소에 대한 GitHub 업로드는 이번 요청으로 승인됐다. 저장소 공개 설정 자체는 변경하지 않는다. 무료 한도·DB 및 배포 준비의 기존 NOT RUN은 유지한다. Vercel list_projects(repoUrl) 응답은 조회 계정 범위에서 연결 프로젝트 0개였으며 다른 계정·서비스의 연동 부재까지 보장하지 않는다.
+- 출처: [Next.js 공식 설치 문서](https://nextjs.org/docs/app/getting-started/installation), npm 레지스트리 실제 응답, [AGENTS.md](../AGENTS.md).
+
+## 2026-12-15 | 1일차 기획·명세 작성
+
+- 결론: 현주님의 “1일차 진행” 요청에 따라 로컬 문서 작업을 수행했다. PLAN.md·UI_SPEC.md 작성 및 원문 대조 검사를 완료했으며, 사용자 검토 전이므로 명세 확정과 1일차 최종 완료는 대기다.
+- 선행 조건 처리: 0일차에서 필수 계정 접근·로컬 도구는 PASS였다. 공개 저장소와 미확인 비용·실습 환경은 그대로 남아 있다. 이번 명시적 진행 요청은 외부 변경 없는 1일차 문서 작성 승인으로만 적용했다. 0일차의 FAIL·NOT RUN을 PASS로 변경하거나 공개 범위 승인을 받은 것으로 간주하지 않는다.
+- 시작 상태: `C:\yangsan-ai-lab`, main...origin/main, 미추적 docs/PROGRESS.md 존재. 기존 기록을 보존하고 이번 기록을 추가했다.
+- 변경 파일: `docs/PLAN.md`, `docs/UI_SPEC.md` 신규 작성, `docs/PROGRESS.md` 갱신.
+- 계획 → 구현: AGENTS.md·기존 PROGRESS.md 확인 → 목표·범위·데이터/API·단계·검수 기준과 9개 화면 구역·버튼·양식 상태를 문서화 → 대조·파일 보호 검사.
+
+| 검사 | 기대값 | 실제값·증거 | 판정 |
+|---|---|---|---|
+| 원문·기존 기록 확인 | 지침과 기존 변경 보호 | Get-Content 및 git status로 확인 | PASS |
+| 요구사항 대조 | 대상·과정·제외·화면·입력·DB/API·보안·단계·검수 반영 | PLAN.md·UI_SPEC.md를 AGENTS.md와 대조, 충돌 발견 없음 | PASS |
+| 필수 구역·버튼 | 9개 구역과 원문 버튼 이동·과정 연동 | UI_SPEC.md 1~2절에서 전부 확인 | PASS |
+| 성공·실패 구분 | 모의·처리 중·실제 성공·오류·중복·재시도 명시 | 두 문서의 상태·응답 표에서 확인 | PASS |
+| 문서 형식·링크·기존 파일 보호 | 공백 오류 없음, 상대 링크 유효, 기존 두 파일 동일 | PowerShell 문서 검사·SHA256 비교 및 git diff 검사 | PASS |
+| 실제 앱·API·DB·배포 및 T01~T24 | 후속 단계에서 실제 검사 | 코드·환경을 만들거나 실행하지 않음 | NOT RUN |
+| 사용자 검토로 명세 확정 | 사용자 승인 | 새 문서에 대한 검토·승인 대기 | NOT RUN |
+
+- 검사 명령: `Get-Location`, `git status --short --branch`, `Get-Content AGENTS.md`, `Get-Content docs/PROGRESS.md`, `rg --files`, 작성 문서 읽기·항목 대조, `git diff --check`, `git diff --quiet`, `git diff --cached --quiet`, `Get-FileHash`, PowerShell 상대 링크·필수 항목·줄 끝 공백 검사.
+- 미해결: 0일차 공개 범위·무료 조건·실습 환경 미확인 사항, 새 명세의 사용자 승인. 상세 UI 동작은 검토안이며 요청 크기의 정확한 바이트 기준·복합 오류 판정 순서는 5일차에 확정한다.
+- 수정 사항: 코드·SQL·설치·외부 변경 없음. 이번 문서 대조에서 수정이 필요한 원문 충돌은 발견하지 못했다.
+- 다음 단계: 2일차 보류. 사용자 명세 검토 및 2일차 진행 승인 전에는 초기화·설치하지 않는다. push·배포·DB 변경·공개 범위 변경·유료 사용은 별도 명시적 승인 대상이다.
+- Git 저장 지점: 기존 bf8728d 유지. 이번 문서는 로컬 변경으로 남기며 새 커밋·push는 하지 않았다.
+- 출처: [AGENTS.md](../AGENTS.md), [PLAN.md](PLAN.md), [UI_SPEC.md](UI_SPEC.md). 외부 자료는 사용하지 않았다.
+
+## 2026-12-15 | 0일차 사전 준비
+
+- 결론: 저장소·실행 환경·서비스 계정 접근 검사를 완료했다. 공개 범위 승인, 무료 조건·사용량, 실습 환경 지정은 미확인이다. 0일차 기록은 완료했으나 준비 완료 판정 및 1일차 진입은 보류한다.
+- 범위: AGENTS.md 전체 검토, 로컬 상태 및 읽기 전용 계정 접근 확인, 준비 체크리스트 작성만 수행했다.
+- 변경 파일: `docs/PROGRESS.md` 신규 작성. 기존 파일 수정, 설치, 초기화, 커밋, push, 배포, DB 변경은 수행하지 않았다.
+- 판정: PASS = 실제 검사 통과, FAIL = 실제 검사 결과가 기대에 미달, NOT RUN = 실제 미검사. 서비스 목록 조회 성공은 앱 연결·저장·배포 성공을 뜻하지 않는다.
+
+### 전체 요구사항 확인
+
+- 양산 지역 AI 초보 성인을 위한 한국어 원페이지 교육용 가상 신청이다. Next.js App Router·TypeScript·GitHub·Supabase·Vercel을 사용한다.
+- AI 기획반과 웹 제작반만 제공하며 입력은 과정과 정확한 `LAB-숫자 3자리`뿐이다. 개인정보·로그인·결제·관리자·외부 AI API는 제외한다.
+- 상단 메뉴, 메인 제목, 교육 대상, 과정 소개, 학습 결과, 절차, 양식, 결과, 하단 안내의 9개 구역과 과정 선택 연동을 구현한다. 큰 글씨·모바일·키보드·오류·처리 중 상태를 검사한다.
+- DB 연결 전에는 모의 결과를 명시한다. 실제 연결 후 저장 확인 시에만 완료 안내를 표시한다.
+- DB는 `public.applications`에 UUID, course, lab_code, 서버 생성 시각을 저장한다. CHECK, UNIQUE(course, lab_code), RLS 및 익명·일반 인증 직접 접근 차단이 필요하다. 다른 과정의 같은 코드는 허용한다.
+- API는 `POST /api/applications`만 제공한다. 두 필드만 엄격하게 검사하며 자동 보정하지 않는다. 요청 크기·형식 제한과 201/400/409/413/415/500 처리를 구현한다.
+- 서버 키는 서버 전용으로 격리하며 비밀 파일은 Git에서 제외한다. 승인된 테스트 환경·공개 범위만 사용하고 추가 비용 0원 가능 여부를 실제 계정에서 확인해야 한다.
+- 1~7일차는 각각 명세, 초기화, 화면, DB, API, 테스트 배포, 통합 검수다. 최종 완료에는 T01~T24 실검사와 사용자 승인이 필요하다. 이번에는 모두 진행하지 않았다.
+
+### 저장소 및 실행 환경 검사
+
+| 항목 | 실제 결과·증거 | 판정 |
+|---|---|---|
+| 작업 경로 | `Get-Location`: `C:\yangsan-ai-lab` | PASS |
+| 작업 시작 Git 상태 | `git status --short --branch`: `## main...origin/main`, 변경 항목 없음 | PASS |
+| 저장 지점 | `git log -1 --format='%h %cs'`: `bf8728d 2026-12-15` | PASS |
+| 기존 파일 | `git ls-files`, `rg --files`, `Get-ChildItem -Force -Name`: AGENTS.md, Codex_실행계획서.docx 및 .git | PASS |
+| 지침 검토 | `Get-Content -LiteralPath AGENTS.md`: 전체 요구사항과 0일차 명세 확인 | PASS |
+| 로컬 Node.js | `node --version`: v24.21.0 | PASS |
+| 로컬 npm | `npm --version`: 11.19.0 | PASS |
+| 로컬 Git | `git --version`: 2.55.0.windows.5 | PASS |
+| 기존 파일 보호 | 작성 전후 SHA256 및 Git diff 확인. 기존 두 파일 변경 없음 | PASS |
+| 앱 실행·빌드·타입·lint 및 T01~T24 | package.json·lockfile·앱 코드 없음. 2일차 이후 검사 범위 | NOT RUN |
+
+설치 가능한 로컬 도구는 확인했다. 아직 Next.js를 설치하거나 특정 버전과의 호환성을 검증하지 않았다. 불필요한 설치는 하지 않는다. 기존 DOCX는 수정하거나 별도 명세로 채택하지 않았으며 이번 요구사항 기준은 AGENTS.md다.
+
+### 필수 계정 및 공개 범위 검사
+
+| 항목 | 실제 결과·증거 | 판정 |
+|---|---|---|
+| ChatGPT/Codex 접근 | 현재 Codex 세션에서 저장소 읽기 및 명령 실행 가능 | PASS |
+| GitHub 계정 접근 | GitHub `get_profile` 인증 응답 성공. 개인정보는 기록하지 않음 | PASS |
+| 대상 저장소 접근 | GitHub `get_repo`: main, 읽기·쓰기·관리 권한 확인. 원격 쓰기는 미수행 | PASS |
+| 비공개 우선 원칙 대비 현황 | `get_repo`의 visibility가 `public`. 비공개 우선 원칙과 차이가 있고 공개 승인 근거 미확인 | FAIL |
+| Supabase 계정 접근 | `list_projects` 성공. 기존 프로젝트 2개: ACTIVE_HEALTHY 1개, INACTIVE 1개 | PASS |
+| 신규 실습 DB 지정·접속·권한 | 어느 기존 프로젝트도 이번 실습 대상으로 지정하지 않음. DB 접속·SQL·키 조회 미수행 | NOT RUN |
+| Vercel 계정 접근 | `list_teams(limit:10)` 성공, 팀 1개 확인 | PASS |
+| 승인된 Vercel 테스트 환경·접근 제한 | 대상 프로젝트·배포 범위·실제 접근 제한 미검사 | NOT RUN |
+| 계정별 무료 조건·사용량 | 청구·사용량 화면 및 현재 약관 미검사. 무료 또는 비용 0원으로 확정하지 않음 | NOT RUN |
+
+주의: 로컬의 origin/main 추적 정보는 원격 최신 상태 보장이 아니다. fetch/pull/push는 하지 않았다. 공개 저장소 상태는 실제 원격 메타데이터 조회 결과다. 공개 범위 변경은 승인 없이 수행하지 않는다.
+
+### 사용자 확인용 준비 체크리스트
+
+아래 항목은 현재 모두 NOT RUN이며, 비밀값이나 실제 개인정보를 채팅·문서에 복사하지 않는다. 결과는 플랜 이름, 잔여량, 접근 가능 여부 등 비밀이 아닌 요약만 확인한다.
+
+- [ ] ChatGPT/Codex: 계정 설정에서 현재 플랜, Codex 사용 가능량·초기화 시각, 추가 사용 과금 여부를 확인한다. 현재 세션 실행 가능과 잔여 한도는 별개다.
+- [ ] GitHub: Billing and licensing에서 플랜·사용량·예산을 확인하고 비공개 저장소 사용 조건을 확인한다. 대상 저장소 Settings → General → Danger Zone에서 현재 공개 상태를 확인한다. 비공개 전환 또는 현 공개 범위 유지에 대한 명시적 승인을 확보한다. 설정 변경은 이번에 수행하지 않는다.
+- [ ] Supabase: 조직의 Billing 및 Usage에서 플랜·잔여 프로젝트 한도·DB/스토리지/트래픽·초과 과금·지출 제한을 확인한다. 신규 격리 실습 DB를 사용할 수 있는지 확인하되 생성·재개·SQL 실행은 별도 승인 후 진행한다.
+- [ ] Vercel: 팀의 Billing 및 Usage에서 플랜·잔여 사용량·초과 과금과 교육용 사용 조건을 확인한다. 승인할 테스트 범위와 현재 플랜에서 제공되는 Deployment Protection 적용 가능 여부를 확인한다. Preview 주소만으로 비공개라고 판단하지 않는다.
+- [ ] 접근 제한을 비용 0원으로 충족할 수 없다면 로컬 검사 유지 여부를 결정한다. 이번에는 배포하지 않는다.
+
+### 완료 기준 및 다음 단계
+
+- PASS: 미확인 준비 항목을 숨기지 않고 명시했으며 0일차 준비 체크리스트와 실제 검사 증거를 기록했다.
+- FAIL: 공개 저장소 상태와 비공개 우선 원칙의 차이가 해결되지 않았다. 이 판정은 접근 실패나 비밀 유출 발견을 의미하지 않는다.
+- NOT RUN: 계정별 무료 조건·잔여 한도, 실습 DB 및 테스트 배포 환경 지정·권한 검증. 비밀 노출 전체 검사도 이번에 수행하지 않았으므로 안전성을 확정하지 않는다.
+- 다음 단계: 보류. 공개 범위 승인과 필수 준비 미확인 항목을 해소한 뒤 현주님의 명시적 1일차 진행 승인이 필요하다.
+- Git 저장: 기존 커밋 bf8728d를 기준으로 신규 문서 변경만 남겼다. 새 커밋·원격 저장은 미수행이다.
+
+### 실행 기록
+
+- 로컬 읽기: `Get-Location`, `git status --short --branch`, `rg --files`(의존성·lockfile 제외), `Get-Content -LiteralPath AGENTS.md`, `git ls-files`, `git log -1 --format='%h %cs'`, `Get-ChildItem -Force -Name`.
+- 도구 버전: `node --version`, `npm --version`, `git --version`.
+- 원격 대상 식별: `git config --get remote.origin.url` 결과에서 저장소 경로만 추출. 원문 URL은 출력하지 않음.
+- 읽기 전용 연결 검사: GitHub get_profile/get_repo, Supabase list_projects, Vercel list_teams.
+- 보호·문서 확인: `Get-FileHash -Algorithm SHA256`, `git diff --quiet`, `git diff --cached --quiet`, `git diff --check`, `git status --short`, 생성 문서 읽기.
+
+### 출처 및 후속 확인 경로
+
+- 요구사항 원문: [AGENTS.md](../AGENTS.md)
+- 현재 계정 접근·공개 상태 근거: 위 연결 도구의 실제 응답. 아래 링크의 요금·정책 내용은 이번에 열람하지 않았으며 후속 확인용이다.
+- [ChatGPT 계정 설정](https://chatgpt.com/#settings)
+- [GitHub 청구 설정](https://github.com/settings/billing)
+- [Supabase 대시보드](https://supabase.com/dashboard)
+- [Vercel 대시보드](https://vercel.com/dashboard)
