@@ -1,6 +1,6 @@
 # 가상 신청 API 계약 및 검사
 
-- 단계: 5일차. 실제 DB 적용·권한 검사는 DB_SPEC.md 참조. API 저장·브라우저 실제 검사 판정은 PROGRESS.md 참조.
+- 단계: 5일차 실제 저장·중복·동시 요청·오류·브라우저 검사 PASS. 실제 DB 적용·권한 검사는 DB_SPEC.md, 개별 증거는 PROGRESS.md 참조. 배포·후속 통합 검수는 별도다.
 - 서버 경로: `POST /api/applications`. 조회 API는 없다. GET 요청은 405다.
 - 구현: src/app/api/applications/route.ts, src/lib/application-handler.ts, src/lib/supabase-server.ts, src/lib/validation.ts.
 
@@ -51,7 +51,7 @@
 ## 로컬 설정 및 검사
 
 - 최신 사용자 지정 연결 대상: ai-education-hub-dev(uenvjqgylrevujdjpfed). .env.local의 URL을 변경하고 기존 서버 키 값은 출력·덮어쓰기 없이 보존했다. 서버 키도 이 프로젝트의 키여야 하며 값을 채팅·README·Git에 복사하지 않는다.
-- 대상 변경 시 기존 테이블 8개·applications 부재를 읽기 전용 확인하고 신청 테이블·해당 권한만 신규 생성하는 명시적 승인을 확보했다. 이 대상의 제약·ACL·RLS·롤백 검사는 실제 통과했다. 다만 로컬 서버 키가 비어 있어 API의 실제 저장·중복·동시 요청 검사는 별도 대기다.
+- 대상 변경 시 기존 테이블 8개·applications 부재를 읽기 전용 확인하고 신청 테이블·해당 권한만 신규 생성하는 명시적 승인을 확보했다. 제약·ACL·RLS·롤백 검사 후 사용자가 서버 키를 로컬에 직접 설정했고, 이 대상의 실제 API 저장·중복·동시 요청 및 DB 행 수 검사도 통과했다.
 - 연결 도구에는 서버 비밀키 조회 기능이 없다. Supabase 키 페이지 전체 DOM 읽기는 비밀 노출 우려로 자동 검토가 거절했으므로, 비밀값을 노출하는 우회 방법은 사용하지 않는다.
 - `.env.example`은 빈 값만 유지한다. 환경 파일 변경 후 실행 중인 서버를 재시작한다.
 - `npm test`: DB 접속 없는 입력·API 핸들러·저장 어댑터 단위 검사. 이 결과는 실제 DB 저장 증거가 아니다.
@@ -61,6 +61,8 @@
 - `node scripts/check-api.mjs --write`: 승인된 실습 DB에서만 실행한다. AI/LAB-100, 웹/LAB-101, 웹/LAB-100, 동시 AI/LAB-102를 사용한다. 재실행 시 기존 코드 충돌을 먼저 확인해야 한다. 삭제하지 않는다.
 - 실제 쓰기 검사 후 관리 연결에서 조합별 행 수와 증가량을 확인한다. 단위 테스트·HTTP 상태만으로 실제 1행 저장을 확정하지 않는다.
 - 서버 키 누락 시 정상 입력도 500으로 실패한다. 이 조건의 실패 처리 PASS는 실제 저장 검사 PASS가 아니다.
+- 실제 검사 결과: 위 --write 정상 요청 201, 중복 409, 동시 4건 중 201 1건·409 3건 및 DB 4행 확인. 브라우저에서 AI/LAB-103·웹/LAB-104 추가 저장 후 최종 6조합 각각 1행, UUID·서버 시각 자동 생성 확인.
+- 현재 위 코드 조합은 이미 사용됐다. 재실행 시 그대로 --write를 실행하거나 데이터를 삭제하지 말고 미사용 코드 묶음으로 검사 계획을 조정한다.
 - 외부 배포·요청 제한·악용 방지·플랫폼 로그 전체 검사는 후속 단계이며 이번 코드만으로 공개 운영 준비 완료를 주장하지 않는다.
 
 출처: [AGENTS.md](../AGENTS.md), [DB_SPEC.md](DB_SPEC.md), [Supabase API 키](https://supabase.com/docs/guides/getting-started/api-keys), [API 접근 권한](https://supabase.com/docs/guides/api/securing-your-api).

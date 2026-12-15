@@ -94,6 +94,7 @@ verify.sql은 **빈 신규 실습 테이블 전용**이다. 기존 행이 있으
 - 가상 검증 행·임시 권한은 ROLLBACK됐고 실제 데이터 삭제는 수행하지 않았다. 이후 5일차 API 검사에서 저장하는 가상 행은 별도 기록하며 승인 없이 삭제하지 않는다.
 - 사용자 지정 대상 추가 적용: ai-education-hub-dev는 기존 8개 테이블의 열·기본값·제약·테이블 ACL·RLS 메타데이터 지문을 적용 전후 비교했고 441d1aea0e37a46ff5ea0a11ee6e8821로 동일했다. 사용자 데이터 내용은 조회하지 않았다.
 - create_yangsan_applications 적용 후 CHECK 2개·UNIQUE 1개·RLS 및 역할 권한 재조회 통과. verify.sql의 첫 요청은 도구 확인 만료로 미실행됐고 새 확인 요청으로 재실행해 성공했다. 마지막 no_test_rows·익명/인증 열·삭제 차단 boolean 모두 true.
+- 후속 5일차 실제 API·브라우저 저장 검사 완료 후 applications에 가상 행 6개를 보존했다. ai-planning/LAB-100·102·103 및 web-making/LAB-100·101·104가 각각 1행이며 UUID·서버 시각 자동 생성 확인. 빈 테이블 전용 verify.sql은 이 상태에서 재실행하지 않는다. 기존 행 삭제 승인은 없다.
 
 ## 출처
 

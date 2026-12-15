@@ -7,6 +7,36 @@
 - 추가 승인: “5일차진행”에 이어 “적용해” 응답으로 앞서 제시한 time 조직 신규 실습 DB 준비·schema.sql 및 롤백 검사 적용 승인 확보. 월 0달러 생성 견적을 안내한 뒤 신규 프로젝트만 생성했다. 유료 사용·외부 배포·기존 DB 변경은 승인 범위에 포함하지 않는다.
 - 대상 변경 승인: 사용자가 기존 ai-education-hub-dev URL을 지정한 후 “applications 테이블과 해당 권한만 신규 생성 승인”을 명시했다. 기본 신규 DB 제한의 예외는 이 대상·새 신청 테이블에만 한정한다. 기존 8개 테이블·데이터·권한 변경, 다른 기존 DB 변경, 공개 범위 변경·배포·유료 사용은 포함하지 않는다.
 
+## 2026-12-15 | 5일차 실제 저장 최종 확인
+
+- 결론: 사용자의 “설정완료” 응답 후 비밀값을 출력하지 않고 대상 URL·서버 키 존재·공개 키 여부를 boolean으로 검사했다. selectedProjectUrlMatches=true, serverKeyConfigured=true, publicKeyProvided=false. 지정된 ai-education-hub-dev에서 실제 API 저장·오류·중복·동시 요청·화면 결과를 확인해 5일차 완료 기준 PASS.
+- 범위: 기존 5일차 코드를 변경하지 않고 현재 빌드를 재시작해 로컬 실행·실제 DB 검사를 완료했다. 변경 파일은 README.md, docs/API_SPEC.md·DB_SPEC.md·UI_SPEC.md·본 기록뿐이다. 6일차는 진행하지 않는다.
+- 사전 검사: applications 행=0, 예정 코드 충돌=0. 기존 8개 테이블은 검사·쓰기 대상으로 삼지 않았다. 실제 개인정보 없이 가상 LAB 코드만 사용했다.
+
+| ID | 기대값 | 실제값·증거 | 판정 |
+|---|---|---|---|
+| D5-F01 | 두 과정 정상 저장 | scripts/check-api.mjs --write: AI/LAB-100 및 웹/LAB-101 각각 201 | PASS |
+| D5-F02 | 잘못된 입력·JSON·추가 필드 거부 | 실제 연결 서버에 누락·빈값·길이/문자·소문자·공백·개행·잘못된 과정·가상 연락처 추가 필드·비문자·null/배열·잘못된 JSON → 400 | PASS |
+| D5-F03 | 크기·형식·조회 차단 | 1025바이트 → 413, text/plain → 415, GET → 405 | PASS |
+| D5-F04 | 중복 저장 방지 | AI/LAB-100 재신청 409, 최종 해당 조합 1행 | PASS |
+| D5-F05 | 다른 과정의 동일 코드 허용 | 웹/LAB-100 → 201, AI/웹 LAB-100 각각 1행 | PASS |
+| D5-F06 | 동시 요청 1행만 저장 | AI/LAB-102 동시 4건 → 201 1건·409 3건, 최종 해당 조합 1행 | PASS |
+| D5-F07 | 실제 저장과 서버 기본값 확인 | 직접 API 후 행=4. 화면 검사 후 최종 행=6. 아래 6조합 모두 1행, UUID/created_at 존재=true·UUID 고유=true | PASS |
+| D5-F08 | PC·모바일 실제 화면 동작 | PC AI/LAB-103 저장 완료, 같은 값 재제출 → 중복 안내·코드 유지·초점 result. 모바일 웹/LAB-104 저장 완료·초점 result, 초기화 Enter → 빈 코드·미선택·초점 top | PASS |
+| D5-F09 | 실제 연결 후 화면 가로 넘침 없음 | PC viewport=1280/client=1265/scrollWidth=1265, 모바일 viewport=360/client=345/scrollWidth=345. 모바일 완료 화면 육안 확인 | PASS |
+| D5-F10 | 비밀 파일·브라우저 번들 보호 | .env.local Git 제외. 추적 파일·브라우저 정적 번들에 실제 서버 키 문자열 발견 0건. 키·원문 환경값은 출력하지 않음 | PASS |
+| D5-F11 | 이전 코드·검사 보호 | 소스 변경 없음. 앞선 단위 검사 14개·빌드·타입·lint·격리 실패 HTTP 20건 PASS 유지. 실제 저장 확인으로 이전 NOT RUN 해소 | PASS |
+| D5-F12 | 후속 단계 검사 | 외부 배포·승인된 접근 범위·200% 확대·보조기기 실사용·플랫폼 로그 전체 검사는 이번에 수행하지 않음 | NOT RUN |
+
+- 보존한 가상 행: ai-planning/LAB-100·LAB-102·LAB-103, web-making/LAB-100·LAB-101·LAB-104 총 6개. 중복·잘못된 값으로 증가한 행은 없다. 승인 없이 테스트 행을 삭제하지 않았다.
+- 재실행 주의: 위 조합은 이미 사용됐다. scripts/check-api.mjs --write를 그대로 재실행하면 정상 생성 기대값과 충돌한다. 데이터를 삭제하지 말고 새로운 미사용 코드 묶음으로 검사 계획을 조정해야 한다. 빈 테이블 전용 verify.sql도 현재 상태에서는 시작 가드가 중단하는 것이 정상이다.
+- 실행 명령: git status --short --branch, node --env-file=.env.local의 boolean 설정 검사, Supabase get_project 및 applications 집계 SQL, npm run start -- --port 3100, node scripts/check-api.mjs --write, 브라우저 실제 버튼·입력·Enter 조작 및 읽기 전용 DOM 측정, git check-ignore .env.local, 실제 키의 추적 파일·브라우저 정적 번들 일치 검사, Get-FileHash.
+- 독립 DB 증거: SQL 단일 결과에서 total_rows=6, server_defaults_present=true, ids_unique=true, stored_combinations의 6조합 모두 rows_per_combination=1 확인. HTTP 상태만으로 저장을 확정하지 않았다.
+- 종료 상태: 임시 로컬 서버·검사 탭 종료, viewport override 복구. AGENTS.md·기존 DOCX SHA256은 이전과 동일. 추가 DB 스키마 변경·배포·비밀 업로드 없음.
+- 남은 항목: 기존 Auth 유출 비밀번호 보호 WARN 및 ESLint 9 지원 종료 경고는 앞선 기록대로 별도 검토 대상이다. 5일차 신청 기능 통과를 프로젝트 전체 보안·배포·최종 검수 통과로 확대하지 않는다.
+- 다음 단계: 6일차 진입 가능, 현주님의 진행 지시 대기. 현재 Git 자동 배포 제외 설정 유지.
+- 출처: [API_SPEC.md](API_SPEC.md), [DB_SPEC.md](DB_SPEC.md), 실제 로컬 HTTP·브라우저·DB 집계 검사 결과.
+
 ## 2026-12-15 | 4일차 실제 적용 완료 및 5일차 API 연결
 
 - 상태: 선행 4일차 실제 DB 검사 PASS 후 5일차 코드 구현·검사 진행. 실제 API의 정상 저장·중복·동시 요청 검사는 서버 키 로컬 설정 대기이므로 아직 NOT RUN이다. 사용자는 “로컬에 설정하고 완료 여부만 알리겠습니다”라고 응답했으며 설정 완료로 간주하지 않는다.
