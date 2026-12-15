@@ -2,7 +2,7 @@
 
 ## 지속 적용할 사용자 승인
 
-- 2026-12-15: “2일차 진행하고 작업끝날때마다 github에 올려줘”. 1일차 명세를 승인된 기준으로 사용하고 단계별 작업 종료 시 검사 후 커밋·push한다. 다만 공개 저장소에 대한 이번 push는 자동 승인 검토에서 거절되어 명시적 공개 업로드 승인 대기다. 매 단계의 진행 지시는 별도로 기다린다. DB 변경·외부 배포·공개 설정 변경·유료 사용 승인으로 확대하지 않는다.
+- 2026-12-15: “2일차 진행하고 작업끝날때마다 github에 올려줘”. 1일차 명세를 승인된 기준으로 사용하고 단계별 작업 종료 시 검사 후 커밋·push한다. 당시 공개 저장소 push는 자동 승인 검토에서 거절됐으며 이후 공개 업로드 승인은 아래 최신 응답으로 확보했다. 매 단계의 진행 지시는 별도로 기다린다. DB 변경·외부 배포·공개 설정 변경·유료 사용 승인으로 확대하지 않는다.
 - 최신 승인: 2026-12-15 공개 저장소 업로드 여부 질문에 “승인하고 4일차 진행해줘” 응답을 받아 공개 GitHub 업로드 차단 사유를 해소했다. 기존 차단 기록은 당시 이력으로 보존한다. 신규 DB의 조직·생성·구체적 SQL 적용 및 유료 사용·배포 승인은 별도 확인한다.
 
 ## 2026-12-15 | 4일차 DB 설계·적용 준비
@@ -28,6 +28,11 @@
 - Vercel 변경 발견: 기존에 없었던 yangsan-ai-lab 프로젝트 연결 확인. 마지막 배포 상태 ERROR, live=false, 설정 Node 26.x는 로컬 Node 24.x와 다름. 이번 범위에서 설정을 변경하거나 배포하지 않는다. 현재 성공 배포·접근 제한 검사를 완료한 것으로 간주하지 않는다.
 - 비배포 업로드 보호: 공식 Git Configuration 문서를 확인하고 vercel.json에 git.deploymentEnabled=false를 추가했다. 모든 Git 자동 배포를 제외하며 수동 배포·다른 서비스 연동까지 차단하는 설정은 아니다.
 - 사용자 승인: 공개 GitHub 업로드 승인은 확보했다. 신규 DB 조직·구체적 SQL 적용은 추가 응답 대기, 비용·잔여 한도는 미확인이다. 기존 운영 DB를 임의 선택하지 않는다.
+- 원격 병합 PASS: 원격 6fc8d5e를 로컬에 병합했다. add/add 충돌 README.md·package.json은 원격 내용이 기존 2일차 파일과 동일함을 확인하고 최신 로컬 3~4일차 내용을 보존해 해결했다. 병합 전후 앱·package.json·DB 파일·vercel.json 내용 차이 없음. tsconfig.tsbuildinfo는 로컬 파일을 보존하고 Git 추적에서만 제외했다. 원격 사용자 커밋은 조상으로 보존됐으며 force push하지 않았다.
+- GitHub 업로드 PASS: 공개 업로드 승인 후 git push origin main 성공. 원격·로컬 모두 c81eb1a7ac602aeb44b3c8d29c59f3bdf21514fa, git status에서 동기화·변경 없음 확인. 이전 0~3일차 산출물과 4일차 설계·SQL을 함께 업로드했다. 이 결과 기록도 후속 문서 커밋으로 업로드한다.
+- 비배포 확인: Vercel list_deployments를 업로드 SHA c81eb1a로 조회한 실제 결과 배포 0건. 자동 배포 제외 설정을 유지하며 6일차를 진행한 것으로 간주하지 않는다.
+- 최종 파일 보호 확인: AGENTS.md SHA256 41718F22886E1CE84B4FD9A474CE97C4E983BE1858200DC0D624A3CCAA568760, DOCX SHA256 952601B04DDC643B2DC754BC3B631E24F4ECFFB8A296667889CE619109066BA6으로 기존과 동일. 문서 상대 링크 오류 0건, 대상 파일 비밀 패턴 0건, vercel.json 파싱 및 deploymentEnabled=false 확인.
+- 완료 기준: 문서·SQL 작성과 공개 GitHub 저장은 완료. 신규 실습 DB 미지정·SQL 적용 승인 대기로 실제 스키마·제약·권한 검사는 NOT RUN이다. 준비 항목을 완료로 위장하지 않으며 5일차는 보류한다.
 - 출처: [AGENTS.md](../AGENTS.md), [DB_SPEC.md](DB_SPEC.md), [Supabase API 접근 권한](https://supabase.com/docs/guides/api/securing-your-api), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [변경 이력](https://supabase.com/changelog), [Vercel Git 설정](https://vercel.com/docs/project-configuration/git-configuration).
 
 ## 2026-12-15 | 3일차 화면·모의 신청
