@@ -4,6 +4,40 @@
 
 - 2026-12-15: “2일차 진행하고 작업끝날때마다 github에 올려줘”. 1일차 명세를 승인된 기준으로 사용하고 단계별 작업 종료 시 검사 후 커밋·push한다. 다만 공개 저장소에 대한 이번 push는 자동 승인 검토에서 거절되어 명시적 공개 업로드 승인 대기다. 매 단계의 진행 지시는 별도로 기다린다. DB 변경·외부 배포·공개 설정 변경·유료 사용 승인으로 확대하지 않는다.
 
+## 2026-12-15 | 3일차 화면·모의 신청
+
+- 결론: 9개 필수 구역과 과정 선택·LAB 코드 검증·처리 중·오류·재시도·모의 완료·초기화를 구현하고 로컬 브라우저에서 검사했다. 3일차 완료 기준은 PASS. 실제 DB 저장으로 표시하지 않는다.
+- 시작: main...origin/main [ahead 2], 작업 파일 변경 없음, 로컬 기준 커밋 353f485. 2일차 검사 완료 및 GitHub 업로드 차단 이력을 확인했다.
+- 계획 → 구현 → 검사 → 수정: AGENTS.md·UI_SPEC.md·PROGRESS.md·설치 스크립트 확인 → 흰색·파란색 원페이지 및 모의 상태 구현 → 입력 함수·빌드·타입·lint 및 실제 브라우저 검사 → ARIA 경고 수정 후 재검사.
+- 변경 파일: src/app/page.tsx·layout.tsx·globals.css, 신규 src/components/LandingPage.tsx·src/lib/validation.ts·tests/validation.test.mjs, package.json(test 스크립트·ES module 명시), README.md·UI_SPEC.md·본 기록. 새 의존성·패키지 버전 변경 없음.
+- 필수 구역: 상단 메뉴 + 메인·교육 대상·과정 소개·학습 결과·절차·양식 6개 section + 신청 결과 영역 + 하단 안내 = 9개. 개인 연락처·로그인·결제·실제 모집 일정·인증·수강료는 추가하지 않았다.
+- 모의 방식: 800ms 타이머로 처리 중을 구분한다. 외부 요청·DB·localStorage 사용 코드 없음. 완료 문구는 “모의 신청 테스트가 완료되었습니다. DB에는 저장되지 않았습니다.”이며 실제 저장 성공 문구와 구별한다.
+
+| ID | 기대값 | 실제값·증거 | 판정 |
+|---|---|---|---|
+| D3-01 | 필수 구역·허용 입력만 표시 | 브라우저 AX/DOM에서 9개 구역 확인. input은 course 라디오 2개와 lab_code 텍스트 1개뿐 | PASS |
+| D3-02 | 이동 버튼의 목적 구역·초점 일치 | 첫걸음·과정 살펴보기 → courses, 실습·상단/학습 결과 신청 → application. activeElement.id 확인 | PASS |
+| D3-03 | 두 과정 선택을 양식에 반영 | AI 선택 → ai-planning, 웹 선택 → web-making. 과정 변경 시 LAB-999 유지 및 application 초점 | PASS |
+| D3-04 | 미선택·빈 코드·형식 오류 차단 | 빈 제출 → 과정·코드 오류, 첫 라디오 초점. 과정 선택 후 빈 코드 → lab-code 초점. LAB-12/1234/ABC, ABC-123, 소문자·앞뒤 공백 모두 aria-invalid=true | PASS |
+| D3-05 | 엄격한 검증 및 경계 코드 | npm test 3개 테스트 통과: LAB-000~999 전수, 잘못된 형식·개행·전각/비ASCII 숫자·비문자 타입, 허용 과정 2개 검사 | PASS |
+| D3-06 | 처리 중 조작·중복 제출 방지 | AI/LAB-001 더블클릭 → aria-busy=true, 과정 버튼 비활성화, 결과 제목 1개. 웹/LAB-002 처리 중 fieldset.disabled 및 코드/제출 :disabled=true | PASS |
+| D3-07 | 두 과정 모의 결과·초기화 | AI/LAB-001·웹/LAB-002 모의 완료와 DB 미저장 안내 확인. 성공 초점=result. 처음으로 돌아가기 → 코드 빈값·미선택·초점 top | PASS |
+| D3-08 | 오류 후 재시도 및 입력 유지 | 모바일 LAB-12 → 오류, 재시도 Enter 후 같은 코드 유지·오류 안내·lab-code 초점 | PASS |
+| D3-09 | 키보드로 선택·입력·제출 | 과정 버튼 Enter, 라디오 Space·좌우 방향키, Tab·Shift+Tab, 제출 Enter, 초기화 Enter 동작 확인 | PASS |
+| D3-10 | PC·360px 모바일 가로 스크롤 없음 | PC viewport=1280/client=1265/scrollWidth=1265, 모바일 viewport=360/client=345/scrollWidth=345. 모바일 전체 DOM 경계 넘침 0개. 화면·양식·모의 결과 스크린샷 육안 확인 | PASS |
+| D3-11 | 모바일에서도 신청 가능 | 360px에서 AI/LAB-999 모의 완료, 미저장 안내·초기화 버튼 잘림 없음. 브라우저 error/warn 로그 0개 | PASS |
+| D3-12 | 빌드·타입·설정된 lint 통과 | npm run build → / 및 /_not-found 정적 생성, npm run typecheck·lint → 종료 0. 최초 radio의 aria-invalid lint 경고 FAIL은 제거 후 PASS | PASS |
+| D3-13 | 200% 브라우저 확대·스크린리더 실사용 | 미실행. 키보드·DOM 검사로 해당 실사용 검사를 대체하지 않음 | NOT RUN |
+| D3-14 | 실제 DB·API·배포·서버 중복 방어 | 이번 단계 범위 밖. T01~T02 등의 201·행 저장 및 T11~T18 서버/권한/로그·T20 배포 검사는 통과 처리하지 않음 | NOT RUN |
+
+- 실행 명령: git status --short --branch, Get-Content(지침·명세·package.json·기존 화면), npm test, npm run lint, npm run build, npm run typecheck, npm run start -- --port 3100, git diff --check, Get-FileHash. 모의 입력은 LAB 가상 코드만 사용했다.
+- 브라우저 증거: in-app browser의 로컬 127.0.0.1:3100에서 AX 스냅샷·읽기 전용 DOM 측정·Playwright 버튼/입력/키보드 조작·PC/모바일 스크린샷으로 위 실제값 확인. 검사 뒤 viewport override 복구, 임시 탭 닫기, 로컬 서버 종료.
+- 수정 내역: 라디오 역할에서 지원하지 않는 aria-invalid 제거, 그룹의 오류 연결·텍스트·오류 초점 유지. Node 테스트의 모듈 형식 경고는 package.json의 type:module로 해결했다. 기존 AGENTS.md 자동 생성 비활성화 설정 유지.
+- 남은 문제: 기존 ESLint 9 지원 종료 경고, 무료 한도·DB/배포 준비 미확인. 200% 확대 및 보조기기 실사용은 후속 검수에서 확인해야 한다.
+- GitHub: 이전 자동 승인 검토 거절(공개 저장소 업로드 승인 미확인)이 해소되지 않았다. 이번 “3일차 진행”을 공개 게시 승인으로 해석하지 않으며 push를 재시도하거나 우회하지 않았다. 작업은 로컬 커밋으로 보존한다.
+- 다음 단계: 4일차 설계 진행 지시 대기. SQL 실행·DB 변경은 별도 승인 전까지 NOT RUN이며 이번에 SQL·연결·배포를 추가하지 않았다.
+- 출처: [AGENTS.md](../AGENTS.md), [UI_SPEC.md](UI_SPEC.md), 실제 로컬 명령·브라우저 검사 결과. 외부 기사·문헌은 사용하지 않았다.
+
 ## 2026-12-15 | 2일차 개발환경 구성
 
 - 상태: 개발환경 완료. 기본 실행·빌드·타입·lint·설치 재현성 검사를 통과했다. GitHub 저장 결과는 아래 후속 기록에서 확인한다.

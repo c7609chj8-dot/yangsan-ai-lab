@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "양산 AI 실전연구소",
-  description: "교육용 가상 신청 프로젝트의 개발환경 확인 페이지입니다.",
+  description: "양산 지역 AI 초보 성인을 위한 교육과정 소개와 교육용 모의 신청 페이지입니다.",
   robots: { index: false, follow: false },
 };
 
