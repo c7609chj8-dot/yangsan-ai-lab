@@ -7,6 +7,14 @@
 - 추가 승인: “5일차진행”에 이어 “적용해” 응답으로 앞서 제시한 time 조직 신규 실습 DB 준비·schema.sql 및 롤백 검사 적용 승인 확보. 월 0달러 생성 견적을 안내한 뒤 신규 프로젝트만 생성했다. 유료 사용·외부 배포·기존 DB 변경은 승인 범위에 포함하지 않는다.
 - 대상 변경 승인: 사용자가 기존 ai-education-hub-dev URL을 지정한 후 “applications 테이블과 해당 권한만 신규 생성 승인”을 명시했다. 기본 신규 DB 제한의 예외는 이 대상·새 신청 테이블에만 한정한다. 기존 8개 테이블·데이터·권한 변경, 다른 기존 DB 변경, 공개 범위 변경·배포·유료 사용은 포함하지 않는다.
 
+## 2026-12-16 | 6일차 완료 및 7일차 진입
+
+- PASS — 사용자 설정 후 Vercel 환경변수 목록의 이름과 범위만 확인했다. SUPABASE_URL(encrypted) 및 SUPABASE_SERVER_KEY(sensitive)는 Preview / codex/day6-preview 전용이다. 운영은 변경하지 않았다.
+- PASS — git ls-remote로 확인한 578b251을 수동 재배포했다. [보호된 Preview](https://yangsan-ai-lab-mpzg-bt91hu9e3-time-6148.vercel.app/)는 dpl_7fEGdL7Js4ecxs2urAAfZSdexbAi, target=null, READY, Next.js 16.5.1이다. 빌드 시작부터 준비까지 약 17.1초다.
+- PASS — 자격 증명 없는 Node fetch로 GET / → 인증 302, POST /api/applications → 401을 확인했다. DB 6행 유지, LAB-299 0행이다. 정상 인증 Chrome에서 AI LAB-200 성공 → 같은 조합 중복 안내 및 값 유지 → 웹 LAB-201 성공을 확인했다. Supabase 집계 SELECT로 총 6 → 8행, 두 조합 각각 1행, UUID·생성 시각 모두 존재함을 확인했다.
+- PASS — 현재 키와 저장소 33개 파일 및 로컬 정적 번들 11개의 일치 0건, 브라우저 번들 서버 키 이름 0건이다. 새 Preview 화면 HTML·빌드 로그에서 확인한 키 패턴은 0건이고 브라우저 콘솔 기록은 0건이다. 별도 Vercel 런타임 로그 조회는 결과 0건으로 원문 대조는 NOT RUN이다.
+- 6일차 완료 기준을 충족해 기존 사용자 승인에 따라 7일차에 진입한다. 최종 승인·운영 배포·데이터 삭제는 별도다. 변경 파일은 README.md, docs/DEPLOY.md 및 본 기록이다.
+
 ## 2026-12-16 | 6일차 보호된 Preview 배포와 7일차 진입 조건
 
 - 승인 범위는 사용자 답변에 따라 yangsan-ai-lab-mpzg의 보호된 Preview 배포 및 6일차 통과 후 7일차 진행이다. 운영 배포·설정·도메인·DB 스키마는 변경하지 않았다.
