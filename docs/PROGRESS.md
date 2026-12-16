@@ -7,6 +7,28 @@
 - 추가 승인: “5일차진행”에 이어 “적용해” 응답으로 앞서 제시한 time 조직 신규 실습 DB 준비·schema.sql 및 롤백 검사 적용 승인 확보. 월 0달러 생성 견적을 안내한 뒤 신규 프로젝트만 생성했다. 유료 사용·외부 배포·기존 DB 변경은 승인 범위에 포함하지 않는다.
 - 대상 변경 승인: 사용자가 기존 ai-education-hub-dev URL을 지정한 후 “applications 테이블과 해당 권한만 신규 생성 승인”을 명시했다. 기본 신규 DB 제한의 예외는 이 대상·새 신청 테이블에만 한정한다. 기존 8개 테이블·데이터·권한 변경, 다른 기존 DB 변경, 공개 범위 변경·배포·유료 사용은 포함하지 않는다.
 
+## 2026-12-16 | 6일차 배포 대상 재확인
+
+- 시작 시 main과 origin/main은 e6648ae로 일치했다. 전날 작성 중이던 README.md, docs/DEPLOY.md, docs/PROGRESS.md만 이어서 편집했다. 앱 코드·의존성·스키마는 그대로다.
+- PASS — npm test 14/14, npm run lint, npm run build, npm run typecheck 모두 종료 0. AGENTS.md와 원본 계획서의 SHA-256도 기존 기록과 일치한다.
+- PASS — git check-ignore 및 git ls-files로 .env.local·.next·.vercel·node_modules 제외와 .env.example의 두 값이 비었음을 확인했다. Node로 실제 키를 출력 없이 대조했다. 업로드 후보 33개 및 새 .next/static 11개에서 키 일치 0건, 번들에서 서버 키 변수명 0건이다.
+- FAIL — 전날 설정한 Vercel 프로젝트를 ID와 이름으로 다시 조회했으나 404였다. 삭제 여부는 단정하지 않는다. 같은 팀에서 저장소 ID로 검색하니 yangsan-ai-lab-mpzg 하나가 연결돼 있었다. Node 기본값 26.x, Vercel Authentication 활성(all_except_custom_domains), 복호화 없이 확인한 프로젝트 환경변수 0개다.
+- 기존 Production의 소스는 e6648ae이며 상태는 READY였다. 운영 홈페이지에 인증 없이 GET을 보내 HTTP 200과 양식 표시를 확인했다. 비공개 실습 주소로 사용하지 않는다. 기존 운영 배포·설정은 변경하지 않았으며 운영 신청은 NOT RUN이다.
+- Supabase 집계 SELECT만 실행했다. 기존 6행, AI LAB-200·웹 LAB-201·차단 확인용 LAB-299는 각각 0행이다.
+- 보호된 Preview 배포·비인증 차단·인증 후 신청·배포 환경 비밀 검사는 NOT RUN이다. 6일차 완료 전이며 7일차는 보류한다.
+
+## 2026-12-15 | 6일차 보호된 테스트 배포 준비
+
+- 승인: “6일차 진행”을 기존 time/yangsan-ai-lab의 보호된 Preview 배포와 필요한 설정 승인으로 반영한다. 운영 배포·최종 공개·유료 기능·DB 스키마 변경·7일차 진행으로 확대하지 않는다.
+- 시작: main...origin/main, e6648ae, 작업 폴더 변경 없음. 5일차 실제 저장 PASS 확인. 현재 DB의 가상 행 6개는 삭제하지 않는다.
+- 계획 → 검사: 설치 스크립트·환경 제외 설정 확인 → 단위 14개·lint·build·typecheck 모두 종료 0 → Vercel 프로젝트·인증 범위·환경변수 메타데이터·계정 플랜 확인 → 검토 가능한 배포·복구 문서 작성.
+- 적용 설정: Vercel yangsan-ai-lab(prj_cyUoxaAv523yKSQe8NyMPvr4AWK5), time 팀. Node 26.x → 24.x, Vercel Authentication all_except_custom_domains → all로 변경 성공. 기존 최신 배포는 production ERROR/live=false였으며 정상 운영 배포로 취급하지 않는다.
+- 비용·보호 확인: 실제 계정 상단 time/Hobby 표시와 해당 팀 링크 확인. 공식 문서에서 Vercel 인증 및 All Deployments의 전 플랜 지원·유료 부가 기능 불필요 확인. 업그레이드·비밀번호 보호·고성능 빌드 옵션을 켜지 않는다. 계정별 남은 사용량의 상세 수치는 미확인이다.
+- 환경변수: 최초 decrypt=false 목록 0개. SUPABASE_URL을 Preview에 encrypted로 설정했다. SUPABASE_SERVER_KEY는 아직 Vercel에 없으며 로컬 .env.local이 자동 전송된 것으로 간주하지 않는다. CLI 명령·인증 파일·VERCEL_TOKEN도 현 환경에서 확인되지 않아 불필요한 CLI 설치·토큰 조회를 하지 않는다.
+- 파일: docs/DEPLOY.md 신규 작성, README.md·본 기록 갱신. 앱 소스·의존성·DB는 변경하지 않는다. Git 자동 배포 제외는 유지하고 codex/day6-preview 브랜치의 검토한 커밋으로 수동 Preview를 준비한다.
+- 현재 판정: 로컬 검사·대상/Node/인증 설정 확인 PASS. 실제 Preview READY·비인증 차단·배포 환경 신청은 아직 NOT RUN이며 후속 실제 결과를 기록한다. 7일차는 보류한다.
+- 출처: [DEPLOY.md](DEPLOY.md), [Vercel 인증](https://vercel.com/docs/deployment-protection/methods-to-protect-deployments/vercel-authentication), [보호 범위](https://vercel.com/docs/deployment-protection), 연결 도구·계정 UI 실제 확인.
+
 ## 2026-12-15 | 5일차 실제 저장 최종 확인
 
 - 결론: 사용자의 “설정완료” 응답 후 비밀값을 출력하지 않고 대상 URL·서버 키 존재·공개 키 여부를 boolean으로 검사했다. selectedProjectUrlMatches=true, serverKeyConfigured=true, publicKeyProvided=false. 지정된 ai-education-hub-dev에서 실제 API 저장·오류·중복·동시 요청·화면 결과를 확인해 5일차 완료 기준 PASS.
