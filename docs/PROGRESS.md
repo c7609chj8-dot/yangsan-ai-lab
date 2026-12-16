@@ -15,7 +15,8 @@
 - FAIL — 전날 설정한 Vercel 프로젝트를 ID와 이름으로 다시 조회했으나 404였다. 삭제 여부는 단정하지 않는다. 같은 팀에서 저장소 ID로 검색하니 yangsan-ai-lab-mpzg 하나가 연결돼 있었다. Node 기본값 26.x, Vercel Authentication 활성(all_except_custom_domains), 복호화 없이 확인한 프로젝트 환경변수 0개다.
 - 기존 Production의 소스는 e6648ae이며 상태는 READY였다. 운영 홈페이지에 인증 없이 GET을 보내 HTTP 200과 양식 표시를 확인했다. 비공개 실습 주소로 사용하지 않는다. 기존 운영 배포·설정은 변경하지 않았으며 운영 신청은 NOT RUN이다.
 - Supabase 집계 SELECT만 실행했다. 기존 6행, AI LAB-200·웹 LAB-201·차단 확인용 LAB-299는 각각 0행이다.
-- 보호된 Preview 배포·비인증 차단·인증 후 신청·배포 환경 비밀 검사는 NOT RUN이다. 6일차 완료 전이며 7일차는 보류한다.
+- PASS — git diff --cached --check와 DEPLOY.md 내부 링크 3개 검사 후 문서 3개만 커밋했다. git push origin main 후 git ls-remote로 f40862f 일치를 확인했다. Vercel에서 이 SHA로 조회한 배포는 0건이었다. git rev-list --objects --all과 git cat-file로 로컬 Git 이력의 파일 객체 69개 및 커밋 메시지를 대조했으며 현재 서버 키와 일치한 값은 없었다.
+- 현재 연결 프로젝트의 보호된 Preview 사용 여부를 사용자에게 확인 중이다. Preview 배포·비인증 차단·인증 후 신청·배포 환경 비밀 검사는 NOT RUN이다. 6일차 완료 전이며 7일차는 보류한다.
 
 ## 2026-12-15 | 6일차 보호된 테스트 배포 준비
 
