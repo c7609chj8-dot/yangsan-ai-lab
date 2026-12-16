@@ -35,10 +35,11 @@
 | 이름 | Vercel 환경 | 저장 방식·주의 |
 |---|---|---|
 | SUPABASE_URL | Preview / codex/day6-preview | 사용자 지정 DB URL, encrypted |
-| SUPABASE_SERVER_KEY | Preview / codex/day6-preview | 서버용 Secret key. sensitive 권장, NEXT_PUBLIC_ 금지 |
+| SUPABASE_SERVER_KEY | Preview / codex/day6-preview | Secret(이전 화면의 Sensitive). NEXT_PUBLIC_ 금지 |
 
 - 로컬 .env.local이 Vercel에 자동 전송되는 것은 아니다. 환경변수 값과 키 자체를 Git·문서·채팅·빌드 로그에 출력하지 않는다.
-- 프로젝트의 Settings → Environment Variables에서 서버 키를 설정할 때 Preview만 선택하고 Git Branch를 codex/day6-preview로 제한한다. Production·Development에는 복사하지 않는다. 저장 후 자동으로 제안되는 운영 재배포를 선택하지 않는다.
+- [프로젝트 환경변수](https://vercel.com/time-6148/yangsan-ai-lab-mpzg/settings/environment-variables)에서 SUPABASE_SERVER_KEY를 추가한다. 유형은 Secret, 환경은 Preview만 선택하고 Git Branch를 codex/day6-preview로 제한한다. Production·Development에는 복사하지 않는다.
+- Value에는 이 저장소의 .env.local에서 SUPABASE_SERVER_KEY= 뒤에 있는 값만 직접 입력한다. 파일 전체나 변수명까지 붙여넣지 않는다. 저장 후 운영 재배포 제안은 건너뛴다. 새 Preview의 검증이 끝나기 전에는 기존 주소에서 정상 저장을 기대하지 않는다.
 - 현재 연결 도구는 환경변수 생성에 값 문자열을 요구하며 로컬 비밀 파일을 안전하게 가져오는 경로가 없다. 복호화 조회로 비밀을 회수하거나 전체 설정 DOM을 출력하는 방식은 사용하지 않는다.
 - 환경변수 검사에는 decrypt=false 목록의 이름·대상·형식·브랜치만 사용한다. 설정 변경 후에는 해당 환경변수로 새 Preview를 만들어야 한다.
 - 서버 키가 없으면 정적 화면·빌드는 정상이어도 유효 신청이 500으로 실패한다. 그 상태는 배포 환경의 신청 기능 PASS가 아니다.

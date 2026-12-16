@@ -7,6 +7,25 @@
 - 추가 승인: “5일차진행”에 이어 “적용해” 응답으로 앞서 제시한 time 조직 신규 실습 DB 준비·schema.sql 및 롤백 검사 적용 승인 확보. 월 0달러 생성 견적을 안내한 뒤 신규 프로젝트만 생성했다. 유료 사용·외부 배포·기존 DB 변경은 승인 범위에 포함하지 않는다.
 - 대상 변경 승인: 사용자가 기존 ai-education-hub-dev URL을 지정한 후 “applications 테이블과 해당 권한만 신규 생성 승인”을 명시했다. 기본 신규 DB 제한의 예외는 이 대상·새 신청 테이블에만 한정한다. 기존 8개 테이블·데이터·권한 변경, 다른 기존 DB 변경, 공개 범위 변경·배포·유료 사용은 포함하지 않는다.
 
+## 2026-12-16 | 6일차 보호된 Preview 배포와 7일차 진입 조건
+
+- 승인 범위는 사용자 답변에 따라 yangsan-ai-lab-mpzg의 보호된 Preview 배포 및 6일차 통과 후 7일차 진행이다. 운영 배포·설정·도메인·DB 스키마는 변경하지 않았다.
+- 시작 시 main과 origin/main은 578b251로 일치하고 작업 트리는 깨끗했다. git push origin 578b25129bf6bc13ef3ab9d68a3d110761042ee7:refs/heads/codex/day6-preview 및 git ls-remote --heads origin main codex/day6-preview로 동일 SHA를 확인했다. 자동 배포 제외 설정은 유지했다.
+- Vercel 프로젝트 환경변수 0개에서 시작해 SUPABASE_URL만 Preview / codex/day6-preview 범위에 설정했다. 복호화 없이 이름·대상·브랜치를 확인했다. 프로젝트 기본 Node 버전과 운영 환경은 그대로 두었다.
+- 변경 파일은 README.md, docs/DEPLOY.md, docs/PROGRESS.md이다. 앱 및 검증한 소스는 6일차 로컬 검사 때와 동일하다.
+
+| 확인 항목 | 실제 확인 내용 | 판정 |
+|---|---|---|
+| 수동 Preview | Vercel create_deployment 및 get_deployment. dpl_4p5F3tbRHHBq5Dtku9tQttrWGHWN, codex/day6-preview, 578b251, target=null, READY, Next.js 16.5.1, 빌드 시작부터 준비까지 약 7.7초 | PASS |
+| 인증 없는 접속 | Node fetch, redirect=manual. GET / → 302 Vercel 인증 이동. POST /api/applications → 401 인증 요구. Supabase 집계 결과 LAB-299 0행 | PASS |
+| 인증 후 접속 | Chrome의 정상 계정 세션에서 제목·신청 양식 확인 | PASS |
+| 키 미설정 오류 처리 | AI 기획반 LAB-298 신청 시 실패·재시도 안내, 코드 유지, 결과로 초점 이동, 성공 표시 없음. 집계 SELECT 결과 해당 코드 0행, 전체 6행 | PASS |
+| 노출 검사 범위 | 첫 Preview의 빌드 로그와 화면 HTML에서 점검한 서버 키 패턴 0건. 이 배포에는 서버 키 자체가 없다 | PASS |
+| 키 설정 후 재배포·신청·중복·DB 대조·비밀 검사 | Preview 전용 서버 키 입력 대기. 런타임 로그에서 신청 상태 코드를 확인할 자료도 확보하지 못함 | NOT RUN |
+
+- [첫 Preview](https://yangsan-ai-lab-mpzg-e281a5r9d-time-6148.vercel.app/)는 접근 제한과 실패 처리 확인용이다. 저장 가능한 완료본으로 사용하지 않는다. [환경변수 설정과 재배포](DEPLOY.md) 후 새 URL과 소스 SHA를 검증한다.
+- 6일차 완료 보류. 7일차 통합 검수와 운영 문서 작성은 NOT RUN이다. 선행 조건 충족 후 기존 승인에 따라 진행한다.
+
 ## 2026-12-16 | 6일차 배포 대상 재확인
 
 - 시작 시 main과 origin/main은 e6648ae로 일치했다. 전날 작성 중이던 README.md, docs/DEPLOY.md, docs/PROGRESS.md만 이어서 편집했다. 앱 코드·의존성·스키마는 그대로다.
