@@ -1,6 +1,6 @@
 # 양산 AI 실전연구소
 
-양산 지역 AI 초보 성인을 위한 교육용 가상 신청 프로젝트입니다. **5일차 실제 DB 연결·신청 저장 검사까지 완료했습니다.** 두 과정 저장·중복·동시 요청·입력 오류·PC/모바일 화면을 확인했습니다. 미실행 배포·후속 검수 항목은 PROGRESS.md의 NOT RUN을 확인합니다.
+양산 지역 AI 초보 성인을 위한 교육용 가상 신청 프로젝트입니다. **보호된 Preview와 로컬에서 7일차 필수 검사 24건을 통과하고 사용자 최종 승인을 받았습니다.** [검수 보고서](docs/TEST_REPORT.md)에서 결과와 한계를, [운영 절차](docs/OPERATIONS.md)에서 실행·오류 대응·복구 방법을 확인하세요.
 
 ## 환경 및 설치
 
@@ -65,6 +65,8 @@ npm run start
 | `docs/DB_SPEC.md` | 신규 실습 DB 적용 범위·권한·검사 절차 |
 | `docs/API_SPEC.md` | API 계약·응답·환경변수·실제 검사 절차 |
 | `docs/DEPLOY.md` | 보호된 Preview 설정·환경변수·검사·복구 절차 |
+| `docs/TEST_REPORT.md` | 7일차 T01~T24 기대값·실제값·판정 |
+| `docs/OPERATIONS.md` | 실습 준비·실행·오류 조치·복구·데이터 관리 |
 | `supabase/schema.sql` | 승인 후 신규 DB에 적용할 스키마 |
 | `supabase/verify.sql` | 빈 실습 테이블에서 롤백하며 제약·권한·RLS 검사 |
 | `docs/PROGRESS.md` | 단계별 실제 검사와 미해결 항목 |
@@ -79,7 +81,9 @@ npm run start
 - 6일차 [보호된 Preview](https://yangsan-ai-lab-mpzg-bt91hu9e3-time-6148.vercel.app/)에서 두 과정의 실제 저장과 중복 안내를 확인했습니다. 로컬 환경변수는 Vercel에 자동 전송되지 않습니다. [배포 절차](docs/DEPLOY.md)와 [진행 기록](docs/PROGRESS.md)을 확인하세요.
 - 테스트 데이터는 보존합니다. 재실행 전에 새 미사용 코드 조합을 준비하고 승인 없이 행을 삭제하지 않습니다.
 
-## DB 적용 전 검토
+## 신규 DB 적용 전 검토
+
+현재 연결한 실습 테이블에는 가상 신청이 저장돼 있습니다. 아래 절차는 별도 승인한 신규 실습 DB를 준비할 때만 사용합니다.
 
 - [DB_SPEC.md](docs/DB_SPEC.md), [schema.sql](supabase/schema.sql), [verify.sql](supabase/verify.sql)을 검토합니다.
 - 신규 실습 DB만 사용합니다. 기존 테이블이 있으면 스키마 적용을 중단하고 기존 데이터가 있으면 검증을 중단합니다. 임의 삭제·초기화는 하지 않습니다.

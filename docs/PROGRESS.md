@@ -7,6 +7,20 @@
 - 추가 승인: “5일차진행”에 이어 “적용해” 응답으로 앞서 제시한 time 조직 신규 실습 DB 준비·schema.sql 및 롤백 검사 적용 승인 확보. 월 0달러 생성 견적을 안내한 뒤 신규 프로젝트만 생성했다. 유료 사용·외부 배포·기존 DB 변경은 승인 범위에 포함하지 않는다.
 - 대상 변경 승인: 사용자가 기존 ai-education-hub-dev URL을 지정한 후 “applications 테이블과 해당 권한만 신규 생성 승인”을 명시했다. 기본 신규 DB 제한의 예외는 이 대상·새 신청 테이블에만 한정한다. 기존 8개 테이블·데이터·권한 변경, 다른 기존 DB 변경, 공개 범위 변경·배포·유료 사용은 포함하지 않는다.
 
+## 2026-12-16 | 7일차 통합 검수 및 최종 승인
+
+- **완료** — [필수 검사](TEST_REPORT.md) T01~T24는 24건 PASS, 0건 FAIL, 0건 NOT RUN이다. 사용자 응답 “7일차 검수 결과 최종 승인”을 받았다. 승인 범위는 보호된 실습 환경의 검수 결과까지다. 후속 개발·운영 배포·최종 공개·데이터 삭제는 진행하지 않았다.
+- 기준점은 6일차 완료 기록을 GitHub main에 올린 1cc5fd6이다. 검수한 Preview 소스는 578b251이며 두 커밋 사이의 차이는 문서뿐이다. 작업 시작 시 Git 변경은 없었다.
+- 변경 파일은 docs/TEST_REPORT.md와 [docs/OPERATIONS.md](OPERATIONS.md) 신규 작성, README.md·docs/DEPLOY.md·docs/PROGRESS.md 갱신이다. 앱 소스·의존성·스키마·기존 권한은 수정하지 않았다.
+- PASS — npm test 14/14, npm run lint, npm run build, npm run typecheck 모두 종료 0. AGENTS.md와 원본 계획서의 SHA-256 일치를 확인했다.
+- PASS — next start를 127.0.0.1의 3100(정상)·3101(무효 DB 주소)에서 실행했다. 처음에는 격리 환경에서 연결 시간 초과가 발생해 권한을 갖춘 환경에서 같은 요청을 재검사했다. Node fetch로 오류·장애 25건과 정상·중복·동시 8건의 상태·응답 문구·no-store를 확인했다. 두 임시 서버를 종료했다.
+- PASS — Chrome에서 과정 선택, 잘못된 입력 6종, 이동 링크 5개, 1280px·360px, 키보드, 연속 클릭, 처리 중 잠금, 재시도와 초기화를 확인했다. 보호 Preview에서 AI LAB-306을 추가 신청해 정상 저장을 확인했다.
+- PASS — Supabase에서 트랜잭션 내 역할별 접근 거부 8건과 CHECK 거부 10건을 확인하고 ROLLBACK했다. 집계 SELECT 결과 8 → 12 → 13 → 14행이다. 기존 8행, 신규 6행, UUID 고유 14개, 생성 시각 14개다. 데이터 삭제는 없었다.
+- PASS — git rev-list, git cat-file, 정적 번들·브라우저·빌드 및 로컬 서버 출력 대조에서 검사한 키 노출은 0건이다. 로컬 서버 두 개의 출력에서 실제 키·LAB 코드·lab_code 필드명도 없었다. Git 제외 규칙과 빈 환경변수 예시를 확인했다.
+- PASS — git diff --check, 검수표의 T01~T24 순서와 각 판정, 문서 5개 내부 링크 44개를 확인했다. Git 업로드 대상 35개 파일과 브라우저 정적 파일 11개에 현재 서버 키 일치 0건이다.
+- 추가 검사 NOT RUN — Vercel 런타임 로그 조회 결과가 0건이어서 해당 원문 대조는 하지 못했다. 실제 스크린리더와 200% 브라우저 확대도 수행하지 않았다. 이 한계를 알린 뒤 최종 승인을 받았다.
+- 잔여 유의점 — 기존 운영 홈페이지는 비로그인 접근이 가능하므로 실습에는 [보호된 Preview](https://yangsan-ai-lab-mpzg-bt91hu9e3-time-6148.vercel.app/)만 사용한다. 기존 Supabase Auth 경고와 ESLint 9 지원 종료 경고는 별도 관리한다. 0~7일차 일정은 종료했다.
+
 ## 2026-12-16 | 6일차 완료 및 7일차 진입
 
 - PASS — 사용자 설정 후 Vercel 환경변수 목록의 이름과 범위만 확인했다. SUPABASE_URL(encrypted) 및 SUPABASE_SERVER_KEY(sensitive)는 Preview / codex/day6-preview 전용이다. 운영은 변경하지 않았다.
